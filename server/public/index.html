@@ -1,0 +1,149 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Backend Development Guide | Vincent2k3</title>
+        <script src="https://cdn.tailwindcss.com"></script>
+        <link
+            href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css"
+            rel="stylesheet">
+    </head>
+    <body class="bg-gray-50 text-gray-800">
+
+        <!-- Navigation -->
+        <nav class="bg-white shadow-md fixed w-full z-50">
+            <div
+                class="container mx-auto flex justify-between items-center p-4">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-server text-blue-600 text-2xl"></i>
+                    <div>
+                        <h2 class="text-lg font-bold">Vincent2k3</h2>
+                        <p class="text-sm text-gray-500">Backend Developer</p>
+                    </div>
+                </div>
+                <ul class="hidden md:flex space-x-6 font-medium">
+                    <li><a href="#node"
+                            class="hover:text-blue-600">Node.js</a></li>
+                    <li><a href="#express"
+                            class="hover:text-blue-600">Express.js</a></li>
+                    <li><a href="#sequelize"
+                            class="hover:text-blue-600">Sequelize</a></li>
+                    <li><a href="#mysql"
+                            class="hover:text-blue-600">MySQL</a></li>
+                </ul>
+                <button class="md:hidden text-gray-600 text-2xl"
+                    onclick="document.getElementById('mobile-menu').classList.toggle('hidden')">
+                    <i class="fas fa-bars"></i>
+                </button>
+            </div>
+            <div id="mobile-menu"
+                class="hidden flex flex-col items-center space-y-4 p-4 bg-white border-t md:hidden">
+                <a href="#node" class="hover:text-blue-600">Node.js</a>
+                <a href="#express" class="hover:text-blue-600">Express.js</a>
+                <a href="#sequelize" class="hover:text-blue-600">Sequelize</a>
+                <a href="#mysql" class="hover:text-blue-600">MySQL</a>
+            </div>
+        </nav>
+
+        <!-- Hero Section -->
+        <header
+            class="bg-gradient-to-r from-blue-600 to-indigo-600 text-white py-24 mt-16">
+            <div class="container mx-auto text-center">
+                <h1 class="text-4xl md:text-5xl font-bold mb-4">
+                    Backend Development <span
+                        class="text-yellow-300">Expertise</span>
+                </h1>
+                <p class="max-w-2xl mx-auto mb-6">
+                    Crafted by <strong>Vincent2k3 (Van Du)</strong> — building
+                    robust, scalable backend solutions with modern technologies.
+                </p>
+                <div class="space-x-4">
+                    <a href="#node"
+                        class="bg-white text-blue-600 px-6 py-3 rounded-lg font-medium shadow hover:bg-gray-200">Explore
+                        Technologies</a>
+                    <a href="#contact"
+                        class="border border-white px-6 py-3 rounded-lg font-medium hover:bg-white hover:text-blue-600">Get
+                        In Touch</a>
+                </div>
+            </div>
+        </header>
+
+        <!-- Main Content -->
+        <main class="container mx-auto py-16 space-y-20">
+
+            <!-- Node.js -->
+            <section id="node" class="text-center">
+                <i class="fab fa-node-js text-green-500 text-5xl mb-4"></i>
+                <h2 class="text-2xl font-bold mb-2">Node.js</h2>
+                <p class="max-w-lg mx-auto text-gray-600">
+                    Building fast, scalable network applications with JavaScript
+                    runtime built on Chrome's V8 engine.
+                </p>
+            </section>
+
+            <!-- Express.js -->
+            <section id="express" class="text-center">
+                <i class="fas fa-server text-purple-500 text-5xl mb-4"></i>
+                <h2 class="text-2xl font-bold mb-2">Express.js</h2>
+                <p class="max-w-lg mx-auto text-gray-600">
+                    Fast, unopinionated, minimalist web framework for Node.js
+                    applications and APIs.
+                </p>
+            </section>
+
+            <!-- Sequelize -->
+            <section id="sequelize" class="text-center">
+                <i class="fas fa-database text-orange-500 text-5xl mb-4"></i>
+                <h2 class="text-2xl font-bold mb-2">Sequelize</h2>
+                <p class="max-w-lg mx-auto text-gray-600">
+                    Powerful Node.js ORM for MySQL, providing easy database
+                    interaction using JavaScript.
+                </p>
+            </section>
+
+            <!-- MySQL -->
+            <section id="mysql" class="text-center">
+                <i class="fas fa-database text-blue-500 text-5xl mb-4"></i>
+                <h2 class="text-2xl font-bold mb-2">MySQL</h2>
+                <p class="max-w-lg mx-auto text-gray-600">
+                    World's most popular open-source relational database
+                    management system for web applications.
+                </p>
+            </section>
+
+            <!-- Contact -->
+            <section id="contact"
+                class="text-center py-12 bg-gray-100 rounded-lg">
+                <h2 class="text-2xl font-bold mb-4">Ready to Build Something
+                    Amazing?</h2>
+                <p class="max-w-lg mx-auto mb-6 text-gray-600">
+                    Let's collaborate on your next backend project with modern,
+                    scalable solutions.
+                </p>
+                <div class="space-x-4">
+                    <a href="mailto:vincent2k3@example.com"
+                        class="bg-blue-600 text-white px-6 py-3 rounded-lg shadow hover:bg-blue-700">
+                        <i class="fas fa-envelope"></i> vincent2k3@example.com
+                    </a>
+                    <a href="https://github.com/Vincent2k3vd" target="_blank"
+                        class="border border-blue-600 text-blue-600 px-6 py-3 rounded-lg hover:bg-blue-600 hover:text-white">
+                        <i class="fab fa-github"></i> View Portfolio
+                    </a>
+                </div>
+            </section>
+
+        </main>
+
+        <!-- Footer -->
+        <footer class="bg-gray-800 text-white py-6 mt-16">
+            <div class="container mx-auto text-center">
+                <p class="mb-2">© 2024 Backend Development Guide by Vincent2k3
+                    (Van Du). All rights reserved.</p>
+                <p class="text-gray-400">Building the future, one API at a
+                    time.</p>
+            </div>
+        </footer>
+
+    </body>
+</html>

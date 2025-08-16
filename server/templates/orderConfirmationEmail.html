@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport" content="width=device-width, initial-scale=1.0">
+        <title>Order Confirmation</title>
+        <style>
+  body{margin:0;padding:0;font-family:Arial,sans-serif;background:#f0f0f0;}
+  .container{max-width:600px;margin:20px auto;background:#fff;border-radius:8px;overflow:hidden;}
+  .header{background:#2196F3;color:#fff;text-align:center;padding:20px;font-size:22px;}
+  .content{padding:20px;color:#333;font-size:16px;line-height:1.5;}
+  .button{display:inline-block;background:#2196F3;color:#fff;padding:10px 20px;text-decoration:none;border-radius:5px;margin-top:10px;}
+  .footer{background:#f9f9f9;color:#666;text-align:center;font-size:12px;padding:15px;}
+  @media(max-width:600px){.container{width:100% !important;}}
+</style>
+    </head>
+    <body>
+        <div class="container">
+            <div class="header">Đơn Hàng Của Bạn</div>
+            <div class="content">
+                <p>Xin chào <strong>{{name}}</strong>,</p>
+                <p>Chúng tôi đã nhận được đơn hàng
+                    #<strong>{{order_id}}</strong> của bạn.</p>
+                <p>Tổng tiền: <strong>{{total_price}}</strong></p>
+                <a href="{{order_link}}" class="button">Xem chi tiết đơn
+                    hàng</a>
+            </div>
+            <div class="footer">
+                © 2025 Công ty XYZ. Mọi quyền được bảo lưu.
+            </div>
+        </div>
+    </body>
+</html>
