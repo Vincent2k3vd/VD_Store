@@ -1,3 +1,5 @@
+const { ENUM } = require("sequelize");
+
 module.exports = (sequelize, DataTypes) => {
   const Product = sequelize.define('Product', {
       product_id: {
@@ -16,11 +18,11 @@ module.exports = (sequelize, DataTypes) => {
       },
       slug: {
         type: DataTypes.STRING(255),
-        unique: true, // mỗi slug phải duy nhất
+        unique: true,
       },
       sku: {
         type: DataTypes.STRING(50),
-        unique: true, // mỗi SKU phải duy nhất
+        unique: true,
       },
       description: {
         type: DataTypes.TEXT,
@@ -44,6 +46,18 @@ module.exports = (sequelize, DataTypes) => {
           isInt: { msg: 'Số lượng tồn kho phải là số nguyên' },
           min: { args: [0], msg: 'Số lượng tồn kho không được âm' }
         }
+      },
+      status: {
+        type: DataTypes.ENUM('active', 'inactive', 'out_of_stock'),
+        defaultValue: 'active'
+      },
+      is_new: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false
+      },
+      is_delete: {
+        type: DataTypes.BOOLEAN,
+        defaultValue: false
       },
       category_id: {
         type: DataTypes.INTEGER,
@@ -72,7 +86,7 @@ module.exports = (sequelize, DataTypes) => {
           if (product.product_name) {
             product.slug = product.product_name
               .toLowerCase()
-              .normalize("NFD") // bỏ dấu tiếng Việt
+              .normalize("NFD")
               .replace(/[\u0300-\u036f]/g, "")
               .replace(/[^a-z0-9]+/g, "-")
               .replace(/(^-|-$)+/g, "");
@@ -99,6 +113,11 @@ module.exports = (sequelize, DataTypes) => {
       foreignKey: 'product_id',
       as: 'orderItems'
     });
+
+    Product.belongsTo(models.Brand, {
+      foreignKey: 'brand_id',
+      as:'brand'
+    })
   };
 
   return Product;

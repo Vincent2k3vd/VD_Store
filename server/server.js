@@ -5,6 +5,11 @@ const path = require('path');
 const db = require('./models');
 const authRouter = require('./routers/authRouter');
 const userRouter = require('./routers/userRouter');
+const productRouter = require('./routers/productRouter');
+const categoryRouter = require('./routers/categoryRouter');
+const brandRouter = require('./routers/brandRouter');
+const AddressRouter = require('./routers/AddressRouter');
+const orderRouter = require('./routers/orderRouter');
 
 dotenv.config();
 
@@ -23,6 +28,11 @@ app.use(express.static(path.join(__dirname, 'public')));
 // Router
 app.use('/api/auth', authRouter);
 app.use('/api/user', userRouter);
+app.use('/api/product', productRouter);
+app.use('/api/category', categoryRouter);
+app.use('/api/brand', brandRouter);
+app.use('/api/address', AddressRouter);
+app.use('/api/order', orderRouter);
 
 // Serve homepage
 app.get('/', (req, res) => {
@@ -44,7 +54,7 @@ app.use((err, req, res, next) => {
 const start = async () => {
     try {
         await db.sequelize.authenticate();
-        await db.sequelize.sync(); // ❌ bỏ alter:true khi production
+        await db.sequelize.sync();
 
         console.log("✅ Kết nối database thành công!!");
 

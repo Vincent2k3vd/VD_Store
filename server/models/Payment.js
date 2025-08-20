@@ -31,7 +31,6 @@ module.exports = (sequelize, DataTypes) => {
             msg: 'Phương thức thanh toán không hợp lệ'
           }
         },
-        comment: 'cash = Tiền mặt, credit_card = Thẻ tín dụng, bank_transfer = Chuyển khoản ngân hàng, e_wallet = Ví điện tử'
       },
       amount: {
         type: DataTypes.DECIMAL(15, 2),
@@ -56,7 +55,6 @@ module.exports = (sequelize, DataTypes) => {
             msg: 'Trạng thái thanh toán không hợp lệ'
           }
         },
-        comment: 'pending = Chờ xử lý, completed = Hoàn tất, failed = Thất bại, refunded = Hoàn tiền'
       },
       transaction_id: {
         type: DataTypes.STRING(100),

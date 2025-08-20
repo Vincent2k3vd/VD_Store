@@ -1,6 +1,6 @@
 module.exports = (sequelize, DataTypes) => {
     const Brand = sequelize.define('Brand', {
-        brandId: {
+        brand_id: {
             type: DataTypes.INTEGER,
             primaryKey: true,
             autoIncrement: true
@@ -23,15 +23,21 @@ module.exports = (sequelize, DataTypes) => {
                     msg: 'Tên thương hiệu chứa các ký tự không hợp lệ'
                 }
             }
+        },
+        description: {
+            type: DataTypes.TEXT,
+            allowNull: true,
         }
     }, {
         tableName: 'brands',
-        timestamps: false
+        timestamps: true,
+        paranoid: true,
+        underscored: true
     });
 
     Brand.associate = (models) => {
         Brand.hasMany(models.Product, {
-            foreignKey: 'brandId',
+            foreignKey: 'brand_id',
             as: 'products'
         });
     };
