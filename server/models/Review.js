@@ -14,18 +14,6 @@ module.exports = (sequelize, DataTypes) => {
         },
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE',
-        validate: {
-          notNull: {
-            msg: 'Sản phẩm không được bỏ trống',
-          },
-          isInt: {
-            msg: 'ID sản phẩm phải là số nguyên',
-          },
-          min: {
-            args: [1],
-            msg: 'ID sản phẩm không hợp lệ',
-          },
-        },
       },
       user_id: {
         type: DataTypes.INTEGER,
@@ -36,48 +24,14 @@ module.exports = (sequelize, DataTypes) => {
         },
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE',
-        validate: {
-          notNull: {
-            msg: 'Người dùng không được bỏ trống',
-          },
-          isInt: {
-            msg: 'ID người dùng phải là số nguyên',
-          },
-          min: {
-            args: [1],
-            msg: 'ID người dùng không hợp lệ',
-          },
-        },
       },
       rating: {
         type: DataTypes.INTEGER,
         allowNull: false,
-        validate: {
-          notNull: {
-            msg: 'Đánh giá sao không được bỏ trống',
-          },
-          isInt: {
-            msg: 'Số sao phải là số nguyên',
-          },
-          min: {
-            args: [1],
-            msg: 'Số sao tối thiểu là 1',
-          },
-          max: {
-            args: [5],
-            msg: 'Số sao tối đa là 5',
-          },
-        },
       },
       comment: {
         type: DataTypes.TEXT,
         allowNull: true,
-        validate: {
-          len: {
-            args: [0, 1000],
-            msg: 'Nội dung đánh giá không được vượt quá 1000 ký tự',
-          },
-        },
       },
     },
     {

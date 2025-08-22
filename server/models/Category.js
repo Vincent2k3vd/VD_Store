@@ -11,12 +11,7 @@ module.exports = (sequelize, DataTypes) => {
       allowNull: false,
       unique: {
         name: 'unique_category_name',
-        msg: 'Tên danh mục đã tồn tại'
       },
-      validate: {
-        notEmpty: { msg: 'Tên danh mục không được để trống' },
-        len: { args: [2, 100], msg: 'Tên danh mục phải từ 2 đến 100 ký tự' }
-      }
     },
     description: {
       type: DataTypes.TEXT,
@@ -32,20 +27,28 @@ module.exports = (sequelize, DataTypes) => {
       },
       onUpdate: 'CASCADE',
       onDelete: 'SET NULL'
+    },
+    is_delete:{
+      type: DataTypes.BOOLEAN,
+      defaultValue: false
+    },
+    created_at: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: DataTypes.NOW
+    },
+    updated_at: {
+      type: DataTypes.DATE,
+      allowNull: false,
+      defaultValue: DataTypes.NOW
     }
   }, {
     tableName: 'categories',
     timestamps: true,
+    createdAt: 'created_at',
+    updatedAt: 'updated_at',
     paranoid: true,
     underscored: true,
-    hooks: {
-      beforeDestroy: () => {
-        throw new Error('Không thể xóa danh mục!');
-      },
-      beforeBulkDestroy: () => {
-        throw new Error('Không thể xóa danh mục!');
-      }
-    }
   });
 
   Category.associate = models => {

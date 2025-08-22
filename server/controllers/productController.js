@@ -88,7 +88,7 @@ const getProductId = async (req, res) => {
     }
 
     logger.info("Product/GetById thành công", { ip: req.ip, productId });
-    return successResponse(res, 200, "Lấy sản phẩm thành công!", product);
+    return successResponse(res, 200, "Lấy sản phẩm thành công!", {product});
   } catch (error) {
     logger.error("Product/GetById thất bại", {
       ip: req.ip,
@@ -128,7 +128,7 @@ const getAllProducts = async (req, res) => {
       limit
     });
 
-    return successResponse(res, 200, {
+    return successResponse(res, 200, "Lấy dữ liệu thành công!", {
       total: count,
       page,
       limit,
@@ -171,7 +171,7 @@ const getNew = async (req, res) => {
       limit
     });
 
-    return successResponse(res, 200, {
+    return successResponse(res, 200, "Lấy dữ liệu thành công!", {
       total: count,
       totalPages: Math.ceil(count / limit),
       currentPage: page,
@@ -304,11 +304,17 @@ const deleteProduct = async (req, res) => {
       return errorResponse(res, 404, "Không tìm thấy sản phẩm!");
     };
 
-    await Product.update(
-      {is_delete: true}
-    );
+    if(product.is_delete){
+      logger.warn("Product/deleteProduct đã bị xóa", { ip: req.ip, productId });
+      return errorResponse(res, 404, "Sản phẩm đã bị xóa!");
+    };
 
-    logger.info("Product/deleteProduct thành công", { ip: req.ip, productId, quantity });
+    await Product.update(
+      {is_delete: true, stock: 0},{ where: { product_id: productId }}
+    );
+    await Product.detroy({ where: { product_id: productId }});
+
+    logger.info("Product/deleteProduct thành công", { ip: req.ip, productId });
     return successResponse(res, 200, "Xóa sản phẩm thành công thành công!", product);
   } catch (error) {
     logger.error("Product/deleteProduct thất bại", {

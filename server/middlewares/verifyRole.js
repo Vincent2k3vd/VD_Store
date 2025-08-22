@@ -19,6 +19,9 @@ const verifyRole = (roles) => {
             return errorResponse(res, 403, "Không có quyền truy cập");
         }
 
+        if(process.env.NODE_ENV === 'dev'){
+            console.log("Người dùng xác thực role:", req.user);
+        };
         next();
     }
 };

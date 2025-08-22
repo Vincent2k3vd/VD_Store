@@ -7,8 +7,8 @@ const { successResponse, errorResponse } = require('../utils/response');
 const hashPassword = require('../utils/hashPassword');
 const logger = require('../utils/logger');
 
-const createUserSchema = require('../utils/validate/createUserSchema');
-const listQuerySchema = require('../utils/validate/listQuerySchema');
+const createUserSchema = require('../utils/validations/createUserSchema');
+const listQuerySchema = require('../utils/validations/listQuerySchema');
 
 const updateRoleSchema = Joi.object({
   role_id: Joi.number().integer().required(),
@@ -102,11 +102,6 @@ const getProfile = async (req, res) => {
 
     const user = await User.findByPk(userId, {
       attributes: pickUserPublicAttrs,
-      include: [
-        { model: Role,
-          as: 'role',
-          attributes: ['role_id', 'role_name'] }
-      ],
     });
 
     if (!user) {
@@ -285,7 +280,17 @@ const updateProfile = async (req, res) => {
     });
 
     logger.info('Cập nhật hồ sơ thành công', { userId });
-    return successResponse(res, 200, 'Cập nhật hồ sơ thành công', { user });
+    return successResponse(res, 200, 'Cập nhật hồ sơ thành công', { 
+      user: {
+        user_id: user.user_id,
+        username: user.username,
+        email: user.email,
+        phone: user.phone,
+        avatar: user.avatar,
+        dob: user.dob,
+        role_id: user.role_id
+      }
+     });
   } catch (error) {
     logger.error('Lỗi cập nhật hồ sơ', { error: error.message, stack: error.stack });
     return errorResponse(res, 500, 'Không thể cập nhật hồ sơ');

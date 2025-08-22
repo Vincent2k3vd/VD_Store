@@ -3,6 +3,16 @@
 const express = require('express');
 const router = express.Router();
 const authController = require('../controllers/authController');
+const validate = require('../middlewares/validate');
+const { 
+    signupSchema,
+    signinSchema, 
+    forgotPasswordSchema, 
+    resetPasswordSchema, 
+    googleLoginSchema,
+    resendVerifySchema, 
+    resendResetSchema  
+} = require('../utils/validations/authValidation');
 
 /**
  * @route   POST /api/auth/signup
@@ -10,7 +20,7 @@ const authController = require('../controllers/authController');
  * @access  Public
  * @body    { username: string, email: string, password: string }
  */
-router.post('/signup', authController.signup);
+router.post('/signup',validate(signupSchema), authController.signup);
 
 /**
  * @route   POST /api/auth/signin
@@ -18,7 +28,7 @@ router.post('/signup', authController.signup);
  * @access  Public
  * @body    { email: string, password: string }
  */
-router.post('/signin', authController.signin);
+router.post('/signin',validate(signinSchema), authController.signin);
 
 /**
  * @route   GET /api/auth/verify/:token
@@ -34,15 +44,16 @@ router.get('/verify/:token', authController.verify);
  * @access  Public
  * @body    { email: string }
  */
-router.post('/forgot', authController.forgotPassword);
+router.post('/forgot', validate(forgotPasswordSchema), authController.forgotPassword);
 
 /**
  * @route   GET /api/auth/reset/:token
  * @desc    Xác thực token đặt lại mật khẩu và trả về form/reset link
  * @access  Public
  * @params  { token: string }
+ * @body    {passwrd: string}
  */
-router.get('/reset/:token', authController.resetPassword);
+router.get('/reset/:token',validate(resetPasswordSchema), authController.resetPassword);
 
 /**
  * @route   POST /api/auth/google
@@ -50,7 +61,7 @@ router.get('/reset/:token', authController.resetPassword);
  * @access  Public
  * @body    { tokenId: string }
  */
-router.post('/google', authController.loginGoogle);
+router.post('/google', validate(googleLoginSchema), authController.loginGoogle);
 
 /**
  * @route   POST /api/auth/logout
@@ -65,7 +76,7 @@ router.post('/logout', authController.logout);
  * @access  Public
  * @body    { email: string }
  */
-router.post('/resendverify', authController.resendVerify);
+router.post('/resendverify', validate(resendVerifySchema), authController.resendVerify);
 
 /**
  * @route   POST /api/auth/resend-reset
@@ -73,7 +84,7 @@ router.post('/resendverify', authController.resendVerify);
  * @access  Public
  * @body    { email: string }
  */
-router.post('/resendreset', authController.resendReset);
+router.post('/resendreset', validate(resendResetSchema), authController.resendReset);
 
 /**
  * @route   POST /api/auth/refresh-token

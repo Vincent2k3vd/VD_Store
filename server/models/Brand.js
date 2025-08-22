@@ -10,23 +10,25 @@ module.exports = (sequelize, DataTypes) => {
             allowNull: false,
             unique: {
                 name: 'unique_brand_name',
-                msg: 'Tên thương hiệu là duy nhất'
             },
-            validate: {
-                notEmpty: { msg: 'Vui lòng nhập tên thương hiệu' },
-                len: {
-                    args: [2, 50],
-                    msg: 'Tên thương hiệu phải dài từ 2 đến 50 ký tự'
-                },
-                is: {
-                    args: /^[A-Za-z0-9\s\-\&]+$/i,
-                    msg: 'Tên thương hiệu chứa các ký tự không hợp lệ'
-                }
-            }
         },
         description: {
             type: DataTypes.TEXT,
             allowNull: true,
+        },
+        is_delete:{
+            type: DataTypes.BOOLEAN,
+            defaultValue: false
+        },
+        created_at: {
+            type: DataTypes.DATE,
+            allowNull: false,
+            defaultValue: DataTypes.NOW
+        },
+        updated_at: {
+            type: DataTypes.DATE,
+            allowNull: false,
+            defaultValue: DataTypes.NOW
         }
     }, {
         tableName: 'brands',

@@ -3,7 +3,7 @@
 -- https://www.phpmyadmin.net/
 --
 -- Máy chủ: 127.0.0.1:2123
--- Thời gian đã tạo: Th8 19, 2025 lúc 08:45 AM
+-- Thời gian đã tạo: Th8 20, 2025 lúc 05:15 PM
 -- Phiên bản máy phục vụ: 10.4.32-MariaDB
 -- Phiên bản PHP: 8.2.12
 
@@ -42,6 +42,14 @@ CREATE TABLE `addresses` (
   `updated_at` datetime NOT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
+--
+-- Đang đổ dữ liệu cho bảng `addresses`
+--
+
+INSERT INTO `addresses` (`address_id`, `user_id`, `full_name`, `phone_number`, `street`, `ward`, `district`, `province`, `postal_code`, `is_default`, `created_at`, `updated_at`) VALUES
+(1, 11, 'Văn Dự', '033945501', '456 Nguyễn Huệ', 'Bến Nghé', 'Quận 1', 'HCM', NULL, 0, '2025-08-20 17:03:21', '2025-08-20 18:56:37'),
+(2, 11, 'Văn Dự 2', '0939210223', '456 Nguyễn Huệ', 'Bến Nghé', 'Quận 1', 'HCM', NULL, 0, '2025-08-20 17:07:14', '2025-08-20 18:56:37');
+
 -- --------------------------------------------------------
 
 --
@@ -54,24 +62,25 @@ CREATE TABLE `brands` (
   `description` text DEFAULT NULL,
   `deleted_at` datetime DEFAULT NULL,
   `created_at` datetime NOT NULL,
-  `updated_at` datetime NOT NULL
+  `updated_at` datetime NOT NULL,
+  `is_delete` tinyint(1) DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `brands`
 --
 
-INSERT INTO `brands` (`brand_id`, `brand_name`, `description`, `deleted_at`, `created_at`, `updated_at`) VALUES
-(1, 'Apple', 'Thương hiệu nổi tiếng với iPhone, iPad, MacBook', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35'),
-(2, 'Samsung', 'Hãng điện tử hàng đầu Hàn Quốc', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35'),
-(3, 'Xiaomi', 'Thương hiệu giá rẻ, cấu hình mạnh', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35'),
-(4, 'Dell', 'Laptop bền bỉ cho công việc', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35'),
-(5, 'Asus', 'Laptop gaming & văn phòng phổ biến', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35'),
-(6, 'MSI', 'Laptop gaming hiệu năng cao', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35'),
-(7, 'LG', 'Smart TV, màn hình OLED', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35'),
-(8, 'Sony', 'TV cao cấp và màn hình chuyên nghiệp', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35'),
-(9, 'JBL', 'Loa và tai nghe chất lượng cao', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35'),
-(10, 'Sony Audio', 'Tai nghe và loa nổi tiếng', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35');
+INSERT INTO `brands` (`brand_id`, `brand_name`, `description`, `deleted_at`, `created_at`, `updated_at`, `is_delete`) VALUES
+(1, 'Apple', 'Thương hiệu nổi tiếng với iPhone, iPad, MacBook', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35', 0),
+(2, 'Samsung', 'Hãng điện tử hàng đầu Hàn Quốc', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35', 0),
+(3, 'Xiaomi', 'Thương hiệu giá rẻ, cấu hình mạnh', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35', 0),
+(4, 'Dell', 'Laptop bền bỉ cho công việc', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35', 0),
+(5, 'Asus', 'Laptop gaming & văn phòng phổ biến', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35', 0),
+(6, 'MSI', 'Laptop gaming hiệu năng cao', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35', 0),
+(7, 'LG', 'Smart TV, màn hình OLED', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35', 0),
+(8, 'Sony', 'TV cao cấp và màn hình chuyên nghiệp', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35', 0),
+(9, 'JBL', 'Loa và tai nghe chất lượng cao', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35', 0),
+(10, 'Sony Audio', 'Tai nghe và loa nổi tiếng', NULL, '2025-08-19 13:34:35', '2025-08-19 13:34:35', 0);
 
 -- --------------------------------------------------------
 
@@ -117,28 +126,29 @@ CREATE TABLE `categories` (
   `parent_id` int(11) DEFAULT NULL,
   `created_at` datetime NOT NULL,
   `updated_at` datetime NOT NULL,
-  `deleted_at` datetime DEFAULT NULL
+  `deleted_at` datetime DEFAULT NULL,
+  `is_delete` tinyint(1) DEFAULT 0
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `categories`
 --
 
-INSERT INTO `categories` (`category_id`, `category_name`, `description`, `parent_id`, `created_at`, `updated_at`, `deleted_at`) VALUES
-(1, 'Công nghệ', 'Danh mục sản phẩm công nghệ', NULL, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL),
-(2, 'Điện thoại', 'Các dòng smartphone mới nhất', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL),
-(3, 'Laptop', 'Máy tính xách tay cho học tập và làm việc', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL),
-(4, 'Máy tính bảng', 'Tablet đa năng', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL),
-(5, 'Phụ kiện', 'Ốp lưng, cáp sạc, tai nghe...', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL),
-(6, 'TV & Màn hình', 'Smart TV và màn hình máy tính', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL),
-(7, 'Âm thanh', 'Loa, tai nghe, micro...', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL),
-(8, 'Đồng hồ thông minh', 'Smartwatch, vòng đeo tay', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL),
-(9, 'Máy ảnh', 'Máy ảnh kỹ thuật số và phụ kiện', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL),
-(10, 'Thiết bị gia dụng', 'Robot hút bụi, máy lọc không khí', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL),
-(11, 'Gaming', 'Máy chơi game, tay cầm, gaming gear', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL),
-(12, 'Laptop Gaming', 'Laptop cấu hình cao cho chơi game', 3, '2025-08-19 13:20:02', '2025-08-19 13:20:02', NULL),
-(13, 'Laptop Văn phòng', 'Laptop mỏng nhẹ cho công việc', 3, '2025-08-19 13:20:02', '2025-08-19 13:20:02', NULL),
-(15, 'Loa Bluetooth', 'Loa di động kết nối không dây', 7, '2025-08-19 13:20:02', '2025-08-19 13:20:02', NULL);
+INSERT INTO `categories` (`category_id`, `category_name`, `description`, `parent_id`, `created_at`, `updated_at`, `deleted_at`, `is_delete`) VALUES
+(1, 'Công nghệ', 'Danh mục sản phẩm công nghệ', NULL, '2025-08-19 13:20:01', '2025-08-20 20:20:16', NULL, 0),
+(2, 'Điện thoại', 'Các dòng smartphone mới nhất', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL, 0),
+(3, 'Laptop', 'Máy tính xách tay cho học tập và làm việc', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL, 0),
+(4, 'Máy tính bảng', 'Tablet đa năng', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL, 0),
+(5, 'Phụ kiện', 'Ốp lưng, cáp sạc, tai nghe...', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL, 0),
+(6, 'TV & Màn hình', 'Smart TV và màn hình máy tính', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL, 0),
+(7, 'Âm thanh', 'Loa, tai nghe, micro...', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL, 0),
+(8, 'Đồng hồ thông minh', 'Smartwatch, vòng đeo tay', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL, 0),
+(9, 'Máy ảnh', 'Máy ảnh kỹ thuật số và phụ kiện', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL, 0),
+(10, 'Thiết bị gia dụng', 'Robot hút bụi, máy lọc không khí', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL, 0),
+(11, 'Gaming', 'Máy chơi game, tay cầm, gaming gear', 1, '2025-08-19 13:20:01', '2025-08-19 13:20:01', NULL, 0),
+(12, 'Laptop Gaming', 'Laptop cấu hình cao cho chơi game', 3, '2025-08-19 13:20:02', '2025-08-19 13:20:02', NULL, 0),
+(13, 'Laptop Văn phòng', 'Laptop mỏng nhẹ cho công việc', 3, '2025-08-19 13:20:02', '2025-08-19 13:20:02', NULL, 0),
+(15, 'Loa Bluetooth', 'Loa di động kết nối không dây', 7, '2025-08-19 13:20:02', '2025-08-19 13:20:02', NULL, 0);
 
 -- --------------------------------------------------------
 
@@ -154,7 +164,8 @@ CREATE TABLE `orders` (
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL,
   `address_id` int(11) DEFAULT NULL,
-  `shipping_id` int(11) DEFAULT NULL
+  `shipping_id` int(11) DEFAULT NULL,
+  `order_address_id` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 -- --------------------------------------------------------
@@ -221,25 +232,40 @@ CREATE TABLE `products` (
   `price` decimal(15,2) NOT NULL,
   `stock` int(11) NOT NULL DEFAULT 0,
   `category_id` int(11) NOT NULL,
-  `created_at` datetime DEFAULT NULL,
-  `updated_at` datetime DEFAULT NULL,
-  `brand_id` int(11) DEFAULT NULL
+  `brand_id` int(11) DEFAULT NULL,
+  `status` enum('active','inactive','out_of_stock') DEFAULT 'active',
+  `is_new` tinyint(1) DEFAULT 0,
+  `is_delete` tinyint(1) DEFAULT 0,
+  `created_at` datetime NOT NULL,
+  `updated_at` datetime NOT NULL,
+  `deleted_at` datetime DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 --
 -- Đang đổ dữ liệu cho bảng `products`
 --
 
-INSERT INTO `products` (`product_id`, `product_name`, `slug`, `sku`, `description`, `price`, `stock`, `category_id`, `created_at`, `updated_at`, `brand_id`) VALUES
-(1, 'iPhone 15 Pro Max', 'iphone-15-pro-max', 'SKU-IP15PM', 'Flagship mới nhất của Apple', 33990000.00, 50, 2, '2025-08-19 13:35:43', '2025-08-19 13:35:43', 1),
-(2, 'Samsung Galaxy S24 Ultra', 'samsung-galaxy-s24-ultra', 'SKU-SGS24U', 'Điện thoại cao cấp của Samsung', 29990000.00, 60, 2, '2025-08-19 13:35:43', '2025-08-19 13:35:43', 2),
-(3, 'Xiaomi 14 Pro', 'xiaomi-14-pro', 'SKU-XM14P', 'Flagship giá rẻ của Xiaomi', 18990000.00, 80, 2, '2025-08-19 13:35:43', '2025-08-19 13:35:43', 3),
-(4, 'Dell XPS 15', 'dell-xps-15', 'SKU-DXPS15', 'Laptop cao cấp cho dân văn phòng', 42990000.00, 30, 13, '2025-08-19 13:35:43', '2025-08-19 13:35:43', 4),
-(5, 'Asus TUF Gaming F15', 'asus-tuf-gaming-f15', 'SKU-ATUF15', 'Laptop gaming phổ biến, giá hợp lý', 25990000.00, 40, 12, '2025-08-19 13:35:43', '2025-08-19 13:35:43', 5),
-(6, 'MSI GE76 Raider', 'msi-ge76-raider', 'SKU-MSIGE76', 'Laptop gaming khủng hiệu năng cao', 55990000.00, 20, 12, '2025-08-19 13:35:43', '2025-08-19 13:35:43', 6),
-(7, 'LG OLED C3 55 inch', 'lg-oled-c3-55', 'SKU-LGOLED55C3', 'Smart TV OLED cao cấp', 35990000.00, 25, 6, '2025-08-19 13:35:43', '2025-08-19 13:35:43', 7),
-(8, 'Sony Bravia XR 65 inch', 'sony-bravia-xr-65', 'SKU-SBR65XR', 'Smart TV Bravia cao cấp', 45990000.00, 15, 6, '2025-08-19 13:35:43', '2025-08-19 13:35:43', 8),
-(11, 'JBL Flip 6', 'jbl-flip-6', 'SKU-JBLF6', 'Loa Bluetooth di động chống nước', 2590000.00, 120, 15, '2025-08-19 13:35:43', '2025-08-19 13:35:43', 9);
+INSERT INTO `products` (`product_id`, `product_name`, `slug`, `sku`, `description`, `price`, `stock`, `category_id`, `brand_id`, `status`, `is_new`, `is_delete`, `created_at`, `updated_at`, `deleted_at`) VALUES
+(1, 'iPhone 15 Pro Max', 'iphone-15-pro-max', 'IP15PM-001', 'Flagship Apple 2025', 33990000.00, 50, 1, 1, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(2, 'iPhone 15 Pro', 'iphone-15-pro', 'IP15P-002', 'Apple cao cấp 2025', 29990000.00, 40, 1, 1, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(3, 'iPhone 15', 'iphone-15', 'IP15-003', 'Apple dòng thường 2025', 22990000.00, 60, 1, 1, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(4, 'Samsung Galaxy S25 Ultra', 'samsung-galaxy-s25-ultra', 'SSS25U-004', 'Flagship Samsung 2025', 31990000.00, 45, 1, 2, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(5, 'Samsung Galaxy S25', 'samsung-galaxy-s25', 'SSS25-005', 'Samsung cao cấp 2025', 25990000.00, 55, 1, 2, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(6, 'Samsung Galaxy Z Fold 7', 'samsung-galaxy-z-fold-7', 'SSF7-006', 'Điện thoại gập Samsung', 45990000.00, 20, 1, 2, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(7, 'MacBook Pro 16 M3', 'macbook-pro-16-m3', 'MBP16M3-007', 'Laptop Apple cao cấp', 59990000.00, 30, 2, 1, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(8, 'MacBook Air 15 M3', 'macbook-air-15-m3', 'MBA15M3-008', 'Laptop Apple mỏng nhẹ', 34990000.00, 35, 2, 1, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(9, 'Dell XPS 15 2025', 'dell-xps-15-2025', 'DXPS15-009', 'Laptop cao cấp Dell', 42990000.00, 25, 2, 3, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(10, 'Dell Inspiron 14', 'dell-inspiron-14', 'DIN14-010', 'Laptop phổ thông Dell', 18990000.00, 70, 2, 3, 'active', 0, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(11, 'iPad Pro 13 M3', 'ipad-pro-13-m3', 'IPAD13M3-011', 'Tablet Apple cao cấp', 28990000.00, 40, 1, 1, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(12, 'iPad Air 11', 'ipad-air-11', 'IPADA11-012', 'Tablet Apple tầm trung', 17990000.00, 60, 1, 1, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(13, 'Apple Watch Ultra 3', 'apple-watch-ultra-3', 'AWU3-013', 'Đồng hồ thông minh Apple', 21990000.00, 80, 1, 1, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(14, 'AirPods Pro 3', 'airpods-pro-3', 'APP3-015', 'Tai nghe không dây Apple', 7990000.00, 200, 1, 1, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(15, 'Galaxy Buds 4 Pro', 'galaxy-buds-4-pro', 'GB4P-016', 'Tai nghe Samsung cao cấp', 5990000.00, 180, 1, 2, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(16, 'Dell G15 Gaming', 'dell-g15-gaming', 'DG15-017', 'Laptop Gaming Dell', 25990000.00, 40, 2, 3, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(17, 'Dell Alienware X17', 'alienware-x17', 'AWX17-018', 'Laptop Gaming cao cấp Dell', 69990000.00, 15, 2, 3, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(18, 'Samsung Galaxy Tab S10', 'samsung-galaxy-tab-s10', 'SGTS10-019', 'Tablet Samsung cao cấp', 22990000.00, 50, 1, 2, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(19, 'Samsung Galaxy Book 5', 'samsung-galaxy-book-5', 'SGB5-020', 'Laptop Samsung 2025', 30990000.00, 25, 2, 2, 'active', 1, 0, '2025-08-20 20:51:45', '2025-08-20 20:51:45', NULL),
+(20, 'Apple Watch Series 10', 'apple-watch-series-10', 'AWS10-014', 'Đồng hồ Apple phổ thông', 12990000.00, 0, 1, 1, 'active', 1, 1, '2025-08-20 20:51:45', '2025-08-20 20:58:11', NULL);
 
 -- --------------------------------------------------------
 
@@ -271,6 +297,26 @@ CREATE TABLE `refreshtokens` (
   `expireAt` datetime NOT NULL,
   `user_id` int(11) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `refreshtokens`
+--
+
+INSERT INTO `refreshtokens` (`id`, `token`, `userAgent`, `ipAddress`, `expireAt`, `user_id`) VALUES
+(8, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjExLCJpYXQiOjE3NTU2Nzk0NjQsImV4cCI6MTc1NjI4NDI2NH0._igyAhx4ENYidUc7Xs8X_ggNYw9Kve0Tr3-ei-dZIGw', 'PostmanRuntime/7.45.0', '::1', '2025-08-27 15:44:24', 11),
+(9, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjExLCJpYXQiOjE3NTU2ODA3NTMsImV4cCI6MTc1NjI4NTU1M30.pUk1wPyten9vJQoysGwsFleX1g1b2Eklj9mzpQTn5kY', 'PostmanRuntime/7.45.0', '::1', '2025-08-27 16:05:53', 11),
+(10, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjExLCJpYXQiOjE3NTU2ODIyNjAsImV4cCI6MTc1NjI4NzA2MH0.ZrVlrSk9qoz7CtCtu234jbsYXu6-ckKL_XIbnmjgdz4', 'PostmanRuntime/7.45.0', '::1', '2025-08-27 16:31:00', 11),
+(11, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjExLCJpYXQiOjE3NTU2ODM0MzEsImV4cCI6MTc1NjI4ODIzMX0.7_HmlcDYwNVu6ZwL8mK_y1TAgHzBT1ZyMtBO_iGpr4A', 'PostmanRuntime/7.45.0', '::1', '2025-08-27 16:50:31', 11),
+(12, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjExLCJpYXQiOjE3NTU2ODQzOTEsImV4cCI6MTc1NjI4OTE5MX0.-yOrxZy0iGTz2Ii2UX2PDgEvT0-ZUcxyarvNGb-IpmQ', 'PostmanRuntime/7.45.0', '::1', '2025-08-27 17:06:31', 11),
+(13, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjExLCJpYXQiOjE3NTU2ODQ0MTYsImV4cCI6MTc1NjI4OTIxNn0.ywFlonFpB8gZNKdkZaUCI318aLKGS9DouCtkOp66o_g', 'PostmanRuntime/7.45.0', '::1', '2025-08-27 17:06:56', 11),
+(14, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjExLCJpYXQiOjE3NTU2ODQ0NDksImV4cCI6MTc1NjI4OTI0OX0.GKo4YsDCG-dJ_cr8-P3harpBo1e2ET3x-7POaZpDgyk', 'PostmanRuntime/7.45.0', '::1', '2025-08-27 17:07:29', 11),
+(15, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjExLCJpYXQiOjE3NTU2OTA5NDAsImV4cCI6MTc1NjI5NTc0MH0.Od5HHfLRaBVYWBhD4JPfad_Ip4qEK9T8ChfZP4pLUAU', 'PostmanRuntime/7.45.0', '::1', '2025-08-27 18:55:40', 11),
+(16, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjExLCJpYXQiOjE3NTU2OTM3NzUsImV4cCI6MTc1NjI5ODU3NX0.TyMWojtiZB29eUfLimI2eou1OLJDszwKY_WE9zt9kPY', 'PostmanRuntime/7.45.0', '::1', '2025-08-27 19:42:55', 11),
+(17, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjExLCJpYXQiOjE3NTU2OTQ5MzgsImV4cCI6MTc1NjI5OTczOH0.92d0XqKR0QxtAwc7bO1cD_3Lklh0sOYOlEoD4qBsYw8', 'PostmanRuntime/7.45.0', '::1', '2025-08-27 20:02:18', 11),
+(18, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjExLCJpYXQiOjE3NTU2OTUwNjMsImV4cCI6MTc1NjI5OTg2M30.x1EYAc05xp6jKxWybpWsPE_mr4ryD4ir3WTU2-v52cU', 'PostmanRuntime/7.45.0', '::1', '2025-08-27 20:04:23', 11),
+(19, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjExLCJpYXQiOjE3NTU2OTUxNTUsImV4cCI6MTc1NjI5OTk1NX0.haiRFezgmHCZ2n_lATr3UQ7sC154AAg2TgFblniLyU8', 'PostmanRuntime/7.45.0', '::1', '2025-08-27 20:05:55', 11),
+(20, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjExLCJpYXQiOjE3NTU2OTgyNzMsImV4cCI6MTc1NjMwMzA3M30.WjnYGDgfR3k3jjLxDPNXAFRCK4bO6gBpXCq6wLgterU', 'PostmanRuntime/7.45.0', '::1', '2025-08-27 20:57:53', 11),
+(21, 'eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJ1c2VySWQiOjExLCJpYXQiOjE3NTU3MDE1MzYsImV4cCI6MTc1NjMwNjMzNn0.DQNXr4jaOOybdqB8extivGIl7Q9704Eu7rHrpWMUDZ0', 'PostmanRuntime/7.45.0', '::1', '2025-08-27 21:52:16', 11);
 
 -- --------------------------------------------------------
 
@@ -346,8 +392,26 @@ CREATE TABLE `users` (
   `verify` tinyint(1) DEFAULT 0,
   `created_at` datetime DEFAULT NULL,
   `updated_at` datetime DEFAULT NULL,
-  `last_login_at` datetime DEFAULT NULL
+  `last_login_at` datetime DEFAULT NULL,
+  `token_hash` varchar(255) DEFAULT NULL
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+--
+-- Đang đổ dữ liệu cho bảng `users`
+--
+
+INSERT INTO `users` (`user_id`, `username`, `email`, `password_hash`, `phone`, `avatar`, `dob`, `role_id`, `verify`, `created_at`, `updated_at`, `last_login_at`, `token_hash`) VALUES
+(1, 'vinhnguyen', 'vinh.nguyen@example.com', 'hashed_password1', '0901111222', '/avatars/user1.png', '1995-03-15', 2, 1, '2025-08-20 12:45:39', '2025-08-20 12:45:39', '2025-08-20 12:45:39', NULL),
+(2, 'hoangtran', 'hoang.tran@example.com', 'hashed_password2', '0902222333', '/avatars/user2.png', '1998-07-20', 1, 0, '2025-08-20 12:45:39', '2025-08-20 16:08:08', NULL, NULL),
+(3, 'minhpham', 'minh.pham@example.com', 'hashed_password3', '0903333444', '/avatars/user3.png', '1992-12-05', 2, 1, '2025-08-20 12:45:39', '2025-08-20 12:45:39', '2025-08-20 12:45:39', NULL),
+(4, 'thanhle', 'thanh.le@example.com', 'hashed_password4', '0904444555', '/avatars/user4.png', '1990-09-10', 1, 1, '2025-08-20 12:45:39', '2025-08-20 12:45:39', '2025-08-20 12:45:39', NULL),
+(5, 'huongdao', 'huong.dao@example.com', 'hashed_password5', '0905555666', '/avatars/user5.png', '1999-04-22', 2, 0, '2025-08-20 12:45:39', '2025-08-20 12:45:39', NULL, NULL),
+(6, 'anhvo', 'anh.vo@example.com', 'hashed_password6', '0906666777', '/avatars/user6.png', '1996-11-30', 2, 1, '2025-08-20 12:45:39', '2025-08-20 12:45:39', '2025-08-20 12:45:39', NULL),
+(7, 'tuannguyen', 'tuan.nguyen@example.com', 'hashed_password7', '0907777888', '/avatars/user7.png', '1994-01-25', 2, 1, '2025-08-20 12:45:39', '2025-08-20 12:45:39', '2025-08-20 12:45:39', NULL),
+(8, 'lanpham', 'lan.pham@example.com', 'hashed_password8', '0908888999', '/avatars/user8.png', '1997-05-17', 2, 0, '2025-08-20 12:45:39', '2025-08-20 12:45:39', NULL, NULL),
+(9, 'trangnguyen', 'trang.nguyen@example.com', 'hashed_password9', '0909999000', '/avatars/user9.png', '1993-02-08', 2, 1, '2025-08-20 12:45:39', '2025-08-20 12:45:39', '2025-08-20 12:45:39', NULL),
+(10, 'quangle', 'quang.le@example.com', 'hashed_password10', '0910000111', '/avatars/user10.png', '1991-08-12', 1, 1, '2025-08-20 12:45:39', '2025-08-20 12:45:39', '2025-08-20 12:45:39', NULL),
+(11, 'Vincent', 'vandu030221@gmail.com', '$2b$12$UcbitZBj1Zsd4CQ8LUeTx.KSseLG5uOdxH.999wHHTK69e6AmjGLm', '0339455501', 'http://localhost:2003/uploads/guest-1755682333089.jpg', '2003-02-21', 2, 1, '2025-08-20 12:45:48', '2025-08-20 16:41:30', '2025-08-20 21:52:16', NULL);
 
 --
 -- Chỉ mục cho các bảng đã đổ
@@ -399,7 +463,8 @@ ALTER TABLE `orders`
   ADD PRIMARY KEY (`order_id`),
   ADD KEY `user_id` (`user_id`),
   ADD KEY `address_id` (`address_id`),
-  ADD KEY `shipping_id` (`shipping_id`);
+  ADD KEY `shipping_id` (`shipping_id`),
+  ADD KEY `order_address_id` (`order_address_id`);
 
 --
 -- Chỉ mục cho bảng `order_addresses`
@@ -428,22 +493,36 @@ ALTER TABLE `payments`
 --
 ALTER TABLE `products`
   ADD PRIMARY KEY (`product_id`),
-  ADD UNIQUE KEY `slug` (`slug`),
   ADD UNIQUE KEY `sku` (`sku`),
   ADD UNIQUE KEY `slug_2` (`slug`),
-  ADD UNIQUE KEY `sku_2` (`sku`),
-  ADD UNIQUE KEY `slug_3` (`slug`),
-  ADD UNIQUE KEY `sku_3` (`sku`),
-  ADD UNIQUE KEY `slug_4` (`slug`),
-  ADD UNIQUE KEY `sku_4` (`sku`),
   ADD UNIQUE KEY `slug_5` (`slug`),
-  ADD UNIQUE KEY `sku_5` (`sku`),
-  ADD UNIQUE KEY `slug_6` (`slug`),
   ADD UNIQUE KEY `sku_6` (`sku`),
-  ADD UNIQUE KEY `slug_7` (`slug`),
   ADD UNIQUE KEY `sku_7` (`sku`),
+  ADD UNIQUE KEY `sku_9` (`sku`),
+  ADD UNIQUE KEY `sku_10` (`sku`),
+  ADD UNIQUE KEY `sku_11` (`sku`),
+  ADD UNIQUE KEY `sku_12` (`sku`),
+  ADD UNIQUE KEY `sku_13` (`sku`),
+  ADD UNIQUE KEY `slug_31` (`slug`),
+  ADD UNIQUE KEY `slug` (`slug`),
+  ADD UNIQUE KEY `sku_14` (`sku`),
+  ADD UNIQUE KEY `sku_15` (`sku`),
   ADD UNIQUE KEY `slug_8` (`slug`),
-  ADD UNIQUE KEY `sku_8` (`sku`),
+  ADD UNIQUE KEY `sku_16` (`sku`),
+  ADD UNIQUE KEY `sku_17` (`sku`),
+  ADD UNIQUE KEY `sku_18` (`sku`),
+  ADD UNIQUE KEY `slug_32` (`slug`),
+  ADD UNIQUE KEY `sku_19` (`sku`),
+  ADD UNIQUE KEY `slug_33` (`slug`),
+  ADD UNIQUE KEY `sku_20` (`sku`),
+  ADD UNIQUE KEY `slug_34` (`slug`),
+  ADD UNIQUE KEY `sku_21` (`sku`),
+  ADD UNIQUE KEY `slug_35` (`slug`),
+  ADD UNIQUE KEY `sku_22` (`sku`),
+  ADD UNIQUE KEY `slug_36` (`slug`),
+  ADD UNIQUE KEY `sku_23` (`sku`),
+  ADD UNIQUE KEY `slug_37` (`slug`),
+  ADD UNIQUE KEY `sku_24` (`sku`),
   ADD KEY `category_id` (`category_id`),
   ADD KEY `brand_id` (`brand_id`);
 
@@ -500,13 +579,13 @@ ALTER TABLE `users`
 -- AUTO_INCREMENT cho bảng `addresses`
 --
 ALTER TABLE `addresses`
-  MODIFY `address_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `address_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=4;
 
 --
 -- AUTO_INCREMENT cho bảng `brands`
 --
 ALTER TABLE `brands`
-  MODIFY `brand_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=11;
+  MODIFY `brand_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
 
 --
 -- AUTO_INCREMENT cho bảng `carts`
@@ -524,25 +603,25 @@ ALTER TABLE `cart_items`
 -- AUTO_INCREMENT cho bảng `categories`
 --
 ALTER TABLE `categories`
-  MODIFY `category_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=16;
+  MODIFY `category_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=17;
 
 --
 -- AUTO_INCREMENT cho bảng `orders`
 --
 ALTER TABLE `orders`
-  MODIFY `order_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `order_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT cho bảng `order_addresses`
 --
 ALTER TABLE `order_addresses`
-  MODIFY `order_address_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `order_address_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT cho bảng `order_items`
 --
 ALTER TABLE `order_items`
-  MODIFY `order_item_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `order_item_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=5;
 
 --
 -- AUTO_INCREMENT cho bảng `payments`
@@ -554,7 +633,7 @@ ALTER TABLE `payments`
 -- AUTO_INCREMENT cho bảng `products`
 --
 ALTER TABLE `products`
-  MODIFY `product_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=12;
+  MODIFY `product_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=34;
 
 --
 -- AUTO_INCREMENT cho bảng `product_images`
@@ -566,7 +645,7 @@ ALTER TABLE `product_images`
 -- AUTO_INCREMENT cho bảng `refreshtokens`
 --
 ALTER TABLE `refreshtokens`
-  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=22;
 
 --
 -- AUTO_INCREMENT cho bảng `reviews`
@@ -590,7 +669,7 @@ ALTER TABLE `shippings`
 -- AUTO_INCREMENT cho bảng `users`
 --
 ALTER TABLE `users`
-  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT;
+  MODIFY `user_id` int(11) NOT NULL AUTO_INCREMENT, AUTO_INCREMENT=13;
 
 --
 -- Các ràng buộc cho các bảng đã đổ
@@ -606,15 +685,15 @@ ALTER TABLE `addresses`
 -- Các ràng buộc cho bảng `carts`
 --
 ALTER TABLE `carts`
-  ADD CONSTRAINT `carts_ibfk_13` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `carts_ibfk_14` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`) ON DELETE CASCADE ON UPDATE CASCADE;
+  ADD CONSTRAINT `carts_ibfk_153` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `carts_ibfk_154` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Các ràng buộc cho bảng `cart_items`
 --
 ALTER TABLE `cart_items`
-  ADD CONSTRAINT `cart_items_ibfk_13` FOREIGN KEY (`cart_id`) REFERENCES `carts` (`cart_id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `cart_items_ibfk_14` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`) ON DELETE CASCADE ON UPDATE CASCADE;
+  ADD CONSTRAINT `cart_items_ibfk_153` FOREIGN KEY (`cart_id`) REFERENCES `carts` (`cart_id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `cart_items_ibfk_154` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Các ràng buộc cho bảng `categories`
@@ -626,9 +705,10 @@ ALTER TABLE `categories`
 -- Các ràng buộc cho bảng `orders`
 --
 ALTER TABLE `orders`
-  ADD CONSTRAINT `orders_ibfk_19` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE NO ACTION ON UPDATE CASCADE,
-  ADD CONSTRAINT `orders_ibfk_20` FOREIGN KEY (`address_id`) REFERENCES `addresses` (`address_id`) ON DELETE SET NULL ON UPDATE CASCADE,
-  ADD CONSTRAINT `orders_ibfk_21` FOREIGN KEY (`shipping_id`) REFERENCES `shippings` (`shipping_id`) ON UPDATE CASCADE;
+  ADD CONSTRAINT `orders_ibfk_290` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE NO ACTION ON UPDATE CASCADE,
+  ADD CONSTRAINT `orders_ibfk_291` FOREIGN KEY (`address_id`) REFERENCES `addresses` (`address_id`) ON DELETE SET NULL ON UPDATE CASCADE,
+  ADD CONSTRAINT `orders_ibfk_292` FOREIGN KEY (`shipping_id`) REFERENCES `shippings` (`shipping_id`) ON UPDATE CASCADE,
+  ADD CONSTRAINT `orders_ibfk_293` FOREIGN KEY (`order_address_id`) REFERENCES `order_addresses` (`order_address_id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
 -- Các ràng buộc cho bảng `order_addresses`
@@ -640,8 +720,8 @@ ALTER TABLE `order_addresses`
 -- Các ràng buộc cho bảng `order_items`
 --
 ALTER TABLE `order_items`
-  ADD CONSTRAINT `order_items_ibfk_13` FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `order_items_ibfk_14` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`) ON DELETE NO ACTION ON UPDATE CASCADE;
+  ADD CONSTRAINT `order_items_ibfk_153` FOREIGN KEY (`order_id`) REFERENCES `orders` (`order_id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `order_items_ibfk_154` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`) ON DELETE NO ACTION ON UPDATE CASCADE;
 
 --
 -- Các ràng buộc cho bảng `payments`
@@ -653,8 +733,8 @@ ALTER TABLE `payments`
 -- Các ràng buộc cho bảng `products`
 --
 ALTER TABLE `products`
-  ADD CONSTRAINT `products_ibfk_17` FOREIGN KEY (`category_id`) REFERENCES `categories` (`category_id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `products_ibfk_18` FOREIGN KEY (`brand_id`) REFERENCES `brands` (`brand_id`) ON DELETE SET NULL ON UPDATE CASCADE;
+  ADD CONSTRAINT `products_ibfk_141` FOREIGN KEY (`category_id`) REFERENCES `categories` (`category_id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `products_ibfk_142` FOREIGN KEY (`brand_id`) REFERENCES `brands` (`brand_id`) ON DELETE SET NULL ON UPDATE CASCADE;
 
 --
 -- Các ràng buộc cho bảng `product_images`
@@ -672,8 +752,8 @@ ALTER TABLE `refreshtokens`
 -- Các ràng buộc cho bảng `reviews`
 --
 ALTER TABLE `reviews`
-  ADD CONSTRAINT `reviews_ibfk_13` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`) ON DELETE CASCADE ON UPDATE CASCADE,
-  ADD CONSTRAINT `reviews_ibfk_14` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE;
+  ADD CONSTRAINT `reviews_ibfk_137` FOREIGN KEY (`product_id`) REFERENCES `products` (`product_id`) ON DELETE CASCADE ON UPDATE CASCADE,
+  ADD CONSTRAINT `reviews_ibfk_138` FOREIGN KEY (`user_id`) REFERENCES `users` (`user_id`) ON DELETE CASCADE ON UPDATE CASCADE;
 
 --
 -- Các ràng buộc cho bảng `users`

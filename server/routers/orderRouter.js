@@ -5,44 +5,52 @@ const orderController = require('../controllers/orderController');
 const verifyToken = require('../middlewares/verifyToken');
 const verifyRole = require('../middlewares/verifyRole');
 
-// Lấy tất cả đơn hàng (có thể filter theo user_id, status)
-router.get(
-    '/',
-    verifyToken,
-    verifyRole([2, 3]), // chỉ admin/manager mới lấy tất cả đơn hàng
-    orderController.getOrders
-);
+/**
+ * @route   GET /orders
+ * @desc    Lấy tất cả đơn hàng (admin, manager), có search và phân trang
+ * @access  Admin, Manager (role: 2,3)
+ * @header  Authorization: Bearer <token>
+ * @query   page (default: 1)
+ * @query   limit (default: 10)
+ * @query   search (optional - search theo order_id)
+ * @response
+ *          200: { total, page, limit, totalPages, data: [Order] }
+ */
+router.get('/', verifyToken, verifyRole([2, 3]), orderController.getAllOrder);
 
-// Lấy đơn hàng theo id
-router.get(
-    '/:orderId',
-    verifyToken,
-    verifyRole([1, 2, 3]), // user/admin/manager đều được xem đơn hàng của họ
-    orderController.getOrderById
-);
+/**
+ * @route   GET /orders/user
+ * @desc    Lấy tất cả đơn hàng của user (từ token)
+ * @access  User
+ */
+router.get('/user', verifyToken, orderController.getOrders);
 
-// Tạo đơn hàng mới (chỉ user)
-router.post(
-    '/',
-    verifyToken,
-    verifyRole([1]), // user
-    orderController.createOrder
-);
+/**
+ * @route   GET /orders/:orderId
+ * @desc    Lấy thông tin đơn hàng theo ID
+ * @access  User, Admin, Manager (role: 1,2,3)
+ */
+router.get('/:orderId', verifyToken, orderController.getOrderById);
 
-// Cập nhật đơn hàng (chỉ admin/manager)
-router.put(
-    '/:orderId',
-    verifyToken,
-    verifyRole([2, 3]), // admin/manager
-    orderController.updateOrder
-);
+/**
+ * @route   POST /orders
+ * @desc    Tạo đơn hàng mới
+ * @access  User (role: 1)
+ */
+router.post('/', verifyToken, orderController.createOrder);
 
-// Xóa đơn hàng (chỉ admin/manager)
-router.delete(
-    '/:orderId',
-    verifyToken,
-    verifyRole([2, 3]), // admin/manager
-    orderController.deleteOrder
-);
+/**
+ * @route   PATCH /orders/:orderId
+ * @desc    Cập nhật thông tin đơn hàng (status)
+ * @access  Admin, Manager (role: 2,3)
+ */
+router.patch( '/:orderId', verifyToken, verifyRole([2, 3]), orderController.updateOrder);
+
+/**
+ * @route   DELETE /orders/:orderId
+ * @desc    Xóa đơn hàng
+ * @access  Admin, Manager (role: 2,3)
+ */
+router.delete('/:orderId', verifyToken, verifyRole([2, 3]), orderController.deleteOrder);
 
 module.exports = router;

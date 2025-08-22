@@ -8,26 +8,10 @@ module.exports = (sequelize, DataTypes) => {
       role_name: {
         type: DataTypes.STRING(50),
         allowNull: false,
-        unique: {
-          msg: 'Tên vai trò đã tồn tại'
-        },
-        validate: {
-          notEmpty: { msg: 'Tên vai trò không được để trống' },
-          len: {
-            args: [2, 50],
-            msg: 'Tên vai trò phải từ 2 đến 50 ký tự'
-          }
-        }
       },
       description: {
         type: DataTypes.STRING(255),
-        allowNull: true,
-        validate: {
-          len: {
-            args: [0, 255],
-            msg: 'Mô tả vai trò tối đa 255 ký tự'
-          }
-        }
+        allowNull: true
       },
       created_at: {
         type: DataTypes.DATE,
@@ -40,11 +24,12 @@ module.exports = (sequelize, DataTypes) => {
     },
     {
       tableName: 'roles',
-      timestamps: false
+      timestamps: false,
+      createdAt: 'created_at',
+      updatedAt: 'updated_at'
     }
   );
 
-  // Quan hệ
   Role.associate = models => {
     Role.hasMany(models.User, {
       foreignKey: 'role_id',

@@ -16,37 +16,11 @@ module.exports = (sequelize, DataTypes) => {
         },
         onUpdate: 'CASCADE',
         onDelete: 'CASCADE',
-        validate: {
-          notNull: { msg: 'Mã người dùng không được để trống' },
-          isInt: { msg: 'Mã người dùng phải là số nguyên' }
-        }
-      },
-      product_id: {
-        type: DataTypes.INTEGER,
-        allowNull: false,
-        references: {
-          model: 'products',
-          key: 'product_id'
-        },
-        onUpdate: 'CASCADE',
-        onDelete: 'CASCADE',
-        validate: {
-          notNull: { msg: 'Mã sản phẩm không được để trống' },
-          isInt: { msg: 'Mã sản phẩm phải là số nguyên' }
-        }
       },
       quantity: {
         type: DataTypes.INTEGER,
         allowNull: false,
-        defaultValue: 1,
-        validate: {
-          notNull: { msg: 'Số lượng không được để trống' },
-          isInt: { msg: 'Số lượng phải là số nguyên' },
-          min: {
-            args: [1],
-            msg: 'Số lượng tối thiểu là 1'
-          }
-        }
+        defaultValue: 0,
       },
       created_at: {
         type: DataTypes.DATE,
@@ -69,15 +43,18 @@ module.exports = (sequelize, DataTypes) => {
 
   // Quan hệ
   Cart.associate = models => {
+
     Cart.belongsTo(models.User, {
       foreignKey: 'user_id',
       as: 'user'
     });
-    Cart.belongsTo(models.Product, {
-      foreignKey: 'product_id',
-      as: 'product'
+
+    Cart.hasMany(models.CartItem, {
+      foreignKey: 'cart_id',
+      as: 'cartItems'
     });
   };
+
 
   return Cart;
 };

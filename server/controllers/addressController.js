@@ -2,17 +2,37 @@ const { Address } = require('../models');
 const { successResponse, errorResponse } = require('../utils/response');
 const logger = require('../utils/logger');
 
-
+// Tạo địa chỉ mới
 const createAddress = async (req, res) => {
     try {
-        const { user_id, full_name, phone_number, street, ward, district, province, postal_code, is_default = false } = req.body;
+        const userId = req.user.userId;
+        const { full_name, phone_number, street, ward, district, province, postal_code, is_default = false } = req.body;
+
+        // Check trùng địa chỉ
+        const existAddress = await Address.findOne({
+        where: {
+            user_id: userId,
+            full_name,
+            phone_number,
+            street,
+            ward,
+            district,
+            province,
+            postal_code
+        }
+        });
+
+        if (existAddress) {
+            logger.warn("Address/Create trùng địa chỉ")
+            return errorResponse(res, 400, "Địa chỉ này đã tồn tại!");
+        };
 
         if (is_default) {
-            await Address.update({ is_default: false }, { where: { user_id } });
-        }
+            await Address.update({ is_default: false }, { where: { user_id: userId } });
+        };
 
         const newAddress = await Address.create({
-            user_id,
+            user_id: userId,
             full_name,
             phone_number,
             street,
@@ -25,6 +45,7 @@ const createAddress = async (req, res) => {
 
         logger.info("Address/Create thành công", {
             ip: req.ip,
+            user_id: userId,
             address_id: newAddress.address_id
         });
 
@@ -43,11 +64,14 @@ const createAddress = async (req, res) => {
 // Lấy tất cả địa chỉ, có thể filter theo user_id
 const getAddress = async (req, res) => {
     try {
-        const { user_id } = req.query;
-        const where = {};
-        if (user_id) where.user_id = user_id;
+        const { userId } = req.user.userId;
 
-        const { count, rows } = await Address.findAndCountAll({ where });
+        if (!userId){
+            logger.warn("Address/GetById thiếu id người dùng", {ip: req.ip});
+            return errorResponse(res, 400, "Thiếu id người dùng!");
+        };
+
+        const { count, rows } = await Address.findAndCountAll({ where: {user_id: userId} });
 
         logger.info("Address/GetAll thành công", {
             ip: req.ip,
@@ -69,12 +93,19 @@ const getAddress = async (req, res) => {
 // Lấy địa chỉ theo id
 const getAddressById = async (req, res) => {
     try {
-        const { addressId } = req.params;
+        const { addressId }  = req.params;
+
+        if(!addressId){
+            logger.warn("Address/GetById thiếu id địa chỉ", {ip: req.ip});
+            return errorResponse(res, 400, "Thiếu id địa chỉ!");
+        };
+
         const address = await Address.findOne({ where: { address_id: addressId } });
 
         if (!address) {
+            logger.warn("Address/GetById địa chỉ không tồn tại");
             return errorResponse(res, 404, "Địa chỉ không tồn tại!");
-        }
+        };
 
         logger.info("Address/GetById thành công", { ip: req.ip, addressId });
         return successResponse(res, 200, "Lấy địa chỉ thành công", address.toJSON());
@@ -93,14 +124,14 @@ const getAddressById = async (req, res) => {
 const updateAddress = async (req, res) => {
     try {
         const { addressId } = req.params;
-        const { full_name, phone_number, street, ward, district, province, postal_code, is_default } = req.body;
+        const { full_name, phone_number, street, ward, district, province, postal_code, is_default = false } = req.body;
 
         const address = await Address.findOne({ where: { address_id: addressId } });
         if (!address) {
+            logger.warn("Address/updateAddress địa chỉ không tồn tại")
             return errorResponse(res, 404, "Địa chỉ không tồn tại!");
         }
 
-        // Nếu is_default = true, reset các địa chỉ khác của user
         if (is_default) {
             await Address.update({ is_default: false }, { where: { user_id: address.user_id } });
         }
@@ -130,6 +161,7 @@ const deleteAddress = async (req, res) => {
 
         const address = await Address.findOne({ where: { address_id: addressId } });
         if (!address) {
+            logger.warn("Address/deleteAddress địa chỉ không tồn tại")
             return errorResponse(res, 404, "Địa chỉ không tồn tại!");
         }
 

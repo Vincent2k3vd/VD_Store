@@ -27,6 +27,10 @@ const verifyToken = (req, res, next) => {
         };
 
         req.user = decoded; 
+
+        if(process.env.NODE_ENV === 'dev'){
+            console.log("Người dùng xác thực:", req.user);
+        };
         next();
     });
 };

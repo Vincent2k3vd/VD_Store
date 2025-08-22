@@ -14,7 +14,9 @@ const verifyRefreshToken = async (req, res, next) =>{
         }
 
         req.user = decoded;
-            
+        if(process.env.NODE_ENV === 'dev'){
+            console.log("Người dùng refresh token:", req.user);
+        };    
         next();
   });
 };

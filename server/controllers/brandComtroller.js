@@ -15,7 +15,7 @@ const createBrand = async (req, res) => {
                 body: req.body
             });
             return errorResponse(res, 400, "Thương hiệu đã tồn tại!");
-        }
+        };
 
         const newBrand = await Brand.create({ brand_name, description });
 
@@ -68,9 +68,8 @@ const updateBrand = async (req, res) => {
         if (!brandId) {
             logger.warn("Brand/Update thiếu brandId", { ip: req.ip });
             return errorResponse(res, 400, "Thiếu mã thương hiệu!");
-        }
+        };
 
-        // Kiểm tra trùng tên khi update
         if (brand_name) {
             const existingBrand = await Brand.findOne({
                 where: {
@@ -81,7 +80,7 @@ const updateBrand = async (req, res) => {
             if (existingBrand) {
                 return errorResponse(res, 400, "Tên thương hiệu đã tồn tại!");
             }
-        }
+        };
 
         await Brand.update(
             { brand_name, description },
@@ -99,7 +98,7 @@ const updateBrand = async (req, res) => {
         });
 
         return errorResponse(res, 500, "Có lỗi xảy ra khi cập nhật thương hiệu!");
-    }
+    };
 };
 
 const deleteBrand = async (req, res) => {
@@ -111,6 +110,19 @@ const deleteBrand = async (req, res) => {
             return errorResponse(res, 400, "Thiếu mã thương hiệu!");
         }
 
+        const brand = await Brand.findByPk(brandId);
+
+        if (!brand) {
+            logger.warn("Brand/Delete Brand không tồn tại", { ip: req.ip });
+            return errorResponse(res, 404, "Brand không tồn tại!");
+        };
+
+        if (brand.is_delete) {
+            logger.warn("Brand/Delete Brand đã bị xóa", { ip: req.ip });
+            return errorResponse(res, 400, "Brand đã bị xóa!");
+        };
+
+        await Brand.update({is_delete: true}, { where: { brand_id: brandId } });
         await Brand.destroy({ where: { brand_id: brandId } });
 
         logger.info("Brand/Delete thành công", { ip: req.ip, brandId });
