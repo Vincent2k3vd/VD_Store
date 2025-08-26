@@ -66,7 +66,7 @@ const signup = async (req, res) => {
                 { name: newUser.username, verification_link: verificationLink },
                 'Xác thực tài khoản!'
             );
-            logger.info("Auth/Verify: Email xác thực đã gửi!", { userId: user.user_id, email: user.email });
+            logger.info("Auth/Verify: Email xác thực đã gửi!", { userId: newUser.user_id, email: newUser.email });
         } catch (err) {
             logger.error("Auth/Verify: Lỗi gửi email chào mừng!", { error: err.message, ip: req.ip });
             return errorResponse(res, 500, "Lỗi máy chủ, vui lòng thử lại sao!");

@@ -1,5 +1,7 @@
 const Joi = require('joi');
 
+const username = Joi.string().min(2).max(255).required();
+
 const email = Joi.string().email().max(255).required();
 
 const password = Joi.string()
@@ -17,7 +19,7 @@ const password = Joi.string()
 
 const signupSchema = Joi.object(
     {
-        useranme: Joi.string().min(1).max(100).required(),
+        username,
         email,
         password
     }

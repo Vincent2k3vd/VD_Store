@@ -10,29 +10,31 @@ const createCart = async (req, res) => {
     const user_id = req.user.userId;
     const { product_id, quantity } = req.body;
 
-    // Kiểm tra user tồn tại
     const user = await User.findByPk(user_id);
-    if (!user) return errorResponse(res, 404, 'Người dùng không tồn tại');
+    if (!user) {
+      logger.warn("Cart/Creat: Người dùng không tồn tại");
+      return errorResponse(res, 404, 'Người dùng không tồn tại');
+    }
 
-    // Tìm hoặc tạo giỏ hàng cho user
     let cart = await Cart.findOne({ where: { user_id } });
     if (!cart) {
       cart = await Cart.create({ user_id });
     }
 
-    // Kiểm tra sản phẩm có trong giỏ chưa
     let cartItem = await CartItem.findOne({
       where: { cart_id: cart.cart_id, product_id }
     });
 
     if (cartItem) {
-      // Nếu có thì update số lượng
+
       cartItem.quantity += quantity;
       await cartItem.save();
     } else {
-      // Nếu chưa thì thêm mới
       const product = await Product.findByPk(product_id);
-      if (!product) return errorResponse(res, 404, 'Sản phẩm không tồn tại');
+      if (!product) {
+        logger.warn("Cart/Creat: sản phẩm không tồn tại");
+        return errorResponse(res, 404, 'Sản phẩm không tồn tại');
+      }
 
       cartItem = await CartItem.create({
         cart_id: cart.cart_id,
@@ -42,11 +44,12 @@ const createCart = async (req, res) => {
       });
     }
 
+    logger.info("Cart/CreateCart: Tạo mới giỏ hàng thành công", { ip: req.ip, cart_item_id});
     return successResponse(res, 200, 'Thêm sản phẩm vào giỏ thành công', cartItem);
   } catch (error) {
-    logger.error('Create cart error', error);
-    return errorResponse(res, 500, 'Lỗi server khi thêm sản phẩm vào giỏ');
-  }
+    logger.error('Cart/CreatCart thất bại', {error: error.message, stack: error.stack, ip: req.ip});
+    return errorResponse(res, 500, 'Lỗi máy chủ, vui lòng thử lại sau');
+  };
 };
 
 /**
@@ -56,7 +59,6 @@ const getAllCarts = async (req, res) => {
   try {
     let { page, limit } = req.query;
 
-    // Nếu không truyền thì mặc định
     page = parseInt(page) || 1;
     limit = parseInt(limit) || 10;
     const offset = (page - 1) * limit;
@@ -75,6 +77,7 @@ const getAllCarts = async (req, res) => {
       order: [['created_at', 'DESC']]
     });
 
+    logger.info("Cart/GetAllCarts: Lấy danh sách giỏ hàng thành công", { ip: req.ip, cart_item_id});
     return successResponse(res, 200, 'Lấy danh sách giỏ hàng thành công', {
       total: count,
       page,
@@ -83,8 +86,8 @@ const getAllCarts = async (req, res) => {
       data: rows
     });
   } catch (error) {
-    logger.error('Get all carts error', error);
-    return errorResponse(res, 500, 'Lỗi server khi lấy danh sách giỏ hàng');
+    logger.error('Cart/GetAllCarts thất bại', {error: error.message, stack: error.stack, ip: req.ip});
+    return errorResponse(res, 500, 'Lỗi máy chủ, vui lòng thử lại sau!');
   }
 };
 
@@ -94,6 +97,7 @@ const getAllCarts = async (req, res) => {
  */
 const getCartById = async (req, res) => {
   try {
+
     const cartId = req.params.cartId;
 
     const cart = await Cart.findByPk(cartId, {
@@ -108,11 +112,12 @@ const getCartById = async (req, res) => {
 
     if (!cart) return errorResponse(res, 404, 'Giỏ hàng không tồn tại');
 
+    logger.info("Cart/GetCartById: Lấy giỏ hàng thành công", { ip: req.ip, cart_item_id});
     return successResponse(res, 200, 'Lấy giỏ hàng thành công', cart);
   } catch (error) {
-    logger.error('Get cart by id error', error);
-    return errorResponse(res, 500, 'Lỗi server khi lấy giỏ hàng');
-  }
+    logger.error('Cart/GetCartById thất bại', {error: error.message, stack: error.stack, ip: req.ip});
+    return errorResponse(res, 500, 'Lỗi máy chủ, vui lòng thử lại sau!');
+  };
 };
 
 
@@ -136,11 +141,12 @@ const getCartByUser = async (req, res) => {
 
     if (!cart) return successResponse(res, 200, 'Giỏ hàng trống', []);
 
+    ogger.info("Cart/GetCartByUser: lấy giỏ hàng thành công", { ip: req.ip, cart_item_id});
     return successResponse(res, 200, 'Lấy giỏ hàng thành công', cart);
   } catch (error) {
-    logger.error('Get cart error', error);
-    return errorResponse(res, 500, 'Lỗi server khi lấy giỏ hàng');
-  }
+    logger.error('Cart/GetCartByUser thất bại', error);
+    return errorResponse(res, 500, 'Lỗi máy chủ, vui lòng thử lại sau!');
+  };
 };
 
 /**
@@ -150,22 +156,26 @@ const updateCartItem = async (req, res) => {
   try {
    
     const  cart_item_id  = req.params.cartItemId;
-    console.log(cart_item_id);
+
     const { quantity } = req.body;
 
     const cartItem = await CartItem.findByPk(cart_item_id);
-    if (!cartItem) return errorResponse(res, 404, 'Sản phẩm trong giỏ không tồn tại');
+    if (!cartItem){
+      logger.warn("Cart/UpdateCartItem", {ip: req.ip})
+      return errorResponse(res, 404, 'Sản phẩm trong giỏ không tồn tại');
+    }
 
     const total_amount = quantity * cartItem.price
-
     cartItem.quantity = quantity;
+
     await cartItem.save();
 
+    logger.info("Cart/UpdateCartItem: Cập nhật thành công", { ip: req.ip, cart_item_id});
     return successResponse(res, 200, 'Cập nhật số lượng thành công',{total_amount, cartItem});
   } catch (error) {
-    logger.error('Update cart item error', error);
-    return errorResponse(res, 500, 'Lỗi server khi cập nhật giỏ hàng');
-  }
+    logger.error('Cart/UpdateCartItem thất bại', {error: error.message, stack: error.stack, ip: req.ip});
+    return errorResponse(res, 500, 'Lỗi máy chủ, vui lòng thử lại sau!');
+  };
 };
 
 /**
@@ -176,14 +186,18 @@ const removeCartItem = async (req, res) => {
     const cart_item_id = req.params.cartItemId;
 
     const cartItem = await CartItem.findByPk(cart_item_id);
-    if (!cartItem) return errorResponse(res, 404, 'Sản phẩm trong giỏ không tồn tại');
+    if (!cartItem) {
+      logger.warn("", {ip: req.ip, })
+      return errorResponse(res, 404, 'Sản phẩm trong giỏ không tồn tại');
+    }
 
     await cartItem.destroy();
 
+    logger.info("Cart/RemoveCartItem: xóa thành công", { ip: req.ip, cart_item_id});
     return successResponse(res, 200, 'Xóa sản phẩm thành công');
   } catch (error) {
-    logger.error('Remove cart item error', error);
-    return errorResponse(res, 500, 'Lỗi server khi xóa sản phẩm trong giỏ');
+    logger.error('Cart/RemoveCartItem thất bại', {error: error.message, stack: error.stack, ip: req.ip});
+    return errorResponse(res, 500, 'Lỗi máy chủ, vui lòng thử lại sau!');
   }
 };
 
@@ -198,12 +212,13 @@ const clearCart = async (req, res) => {
     if (!cart) return errorResponse(res, 404, 'Giỏ hàng không tồn tại');
 
     await CartItem.destroy({ where: { cart_id: cart.cart_id } });
-
+    logger.info("Cart/ClearCart: xóa hết thành công", { ip: req.ip, cart_item_id});
     return successResponse(res, 200, 'Xóa toàn bộ giỏ hàng thành công');
   } catch (error) {
-    logger.error('Clear cart error', error);
-    return errorResponse(res, 500, 'Lỗi server khi xóa toàn bộ giỏ hàng');
-  }
+    logger.error('Cart/ClearCart thất bại', {error: error.message, stack: error.stack, ip: req.ip});
+
+    return errorResponse(res, 500, 'Lỗi máy chủ, vui lòng thử lại sau!');
+  };
 };
 
 module.exports = {

@@ -8,7 +8,7 @@ const userRouter = require('./routers/userRouter');
 const productRouter = require('./routers/productRouter');
 const categoryRouter = require('./routers/categoryRouter');
 const brandRouter = require('./routers/brandRouter');
-const AddressRouter = require('./routers/addressRouter');
+const addressRouter = require('./routers/addressRouter');
 const orderRouter = require('./routers/orderRouter');
 const cartRouter = require('./routers/cartRouter');
 
@@ -32,7 +32,7 @@ app.use('/api/user', userRouter);
 app.use('/api/product', productRouter);
 app.use('/api/category', categoryRouter);
 app.use('/api/brand', brandRouter);
-app.use('/api/address', AddressRouter);
+app.use('/api/address', addressRouter);
 app.use('/api/order', orderRouter);
 app.use('/api/cart', cartRouter);
 

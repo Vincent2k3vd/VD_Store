@@ -32,8 +32,8 @@ const createBrand = async (req, res) => {
             stack: error.stack
         });
 
-        return errorResponse(res, 500, "Có lỗi xảy ra khi tạo thương hiệu!");
-    }
+        return errorResponse(res, 500, "Lỗi máy chủ, vui lòng thử lại sau!");
+    };
 };
 
 const getBrand = async (req, res) => {
@@ -56,8 +56,8 @@ const getBrand = async (req, res) => {
             stack: error.stack
         });
 
-        return errorResponse(res, 500, "Có lỗi xảy ra khi lấy danh sách thương hiệu!");
-    }
+        return errorResponse(res, 500, "CLỗi máy chủ, vui lòng thử lại sau!");
+    };
 };
 
 const updateBrand = async (req, res) => {
@@ -77,9 +77,10 @@ const updateBrand = async (req, res) => {
                     brand_id: { [Op.ne]: brandId }
                 }
             });
+
             if (existingBrand) {
                 return errorResponse(res, 400, "Tên thương hiệu đã tồn tại!");
-            }
+            };
         };
 
         await Brand.update(
@@ -97,7 +98,7 @@ const updateBrand = async (req, res) => {
             stack: error.stack
         });
 
-        return errorResponse(res, 500, "Có lỗi xảy ra khi cập nhật thương hiệu!");
+        return errorResponse(res, 500, "Lỗi máy chủ, vui lòng thử lại sau!");
     };
 };
 
@@ -135,7 +136,7 @@ const deleteBrand = async (req, res) => {
             stack: error.stack
         });
 
-        return errorResponse(res, 500, "Có lỗi xảy ra khi xóa thương hiệu!");
+        return errorResponse(res, 500, "Lỗi máy chủ, vui lòng thử lại sau!");
     }
 };
 
