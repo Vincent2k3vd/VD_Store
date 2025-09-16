@@ -1,62 +1,80 @@
-const { Order, OrderItem, OrderAddress, Product, User } = require('../models');
+const { Order, OrderItem, OrderAddress, Product, User, Payment } = require('../models');
 const { successResponse, errorResponse } = require('../utils/response');
 const logger = require('../utils/logger');
 const { Op } = require('sequelize');
 
- 
 const createOrder = async (req, res) => {
-    try {
-        const { user_id, total_amount, status = 'pending', items = [], address } = req.body;
+  try {
+    const { total_amount, status = 'pending', items = [], address, payment_method = 'cod' } = req.body;
+    const user_id = req.user.userId;
 
-        if (!items.length) {
-            return errorResponse(res, 400, "Đơn hàng phải có ít nhất 1 sản phẩm!");
-        }
-
-        // Tạo đơn hàng
-        const newOrder = await Order.create({ user_id, total_amount, status });
-
-        // Tạo order items
-        const orderItems = items.map(item => ({
-            order_id: newOrder.order_id,
-            product_id: item.product_id,
-            quantity: item.quantity,
-            price: item.price
-        }));
-        await OrderItem.bulkCreate(orderItems);
-
-        // Tạo order address
-        let newOrderAddressId = null;
-        if (address) {
-            const newOrderAddress = await OrderAddress.create({
-                order_id: newOrder.order_id,
-                full_name: address.full_name,
-                phone_number: address.phone_number,
-                address_line: address.address_line,
-                city: address.city,
-                postal_code: address.postal_code,
-                country: address.country
-            });
-            newOrderAddressId = newOrderAddress.order_address_id;
-
-            await newOrder.update({ order_address_id: newOrderAddressId });
-        };
-
-        const orderDetail = await Order.findOne({
-            where: { order_id: newOrder.order_id },
-            include: [
-                { model: OrderItem, as: 'order_items', include: [{ model: Product, as: 'product' }] },
-                { model: OrderAddress, as: 'order_address' }
-            ]
-        });
-
-        logger.info("Order/Create thành công", { ip: req.ip, order_id: newOrder.order_id });
-        return successResponse(res, 201, "Tạo đơn hàng thành công!", orderDetail);
-    } catch (error) {
-        logger.error("Order/Create thất bại", { ip: req.ip, error: error.message, stack: error.stack });
-        return errorResponse(res, 500, "Có lỗi xảy ra khi tạo đơn hàng!");
+    if (!items.length) {
+      return errorResponse(res, 400, "Đơn hàng phải có ít nhất 1 sản phẩm!");
     }
-};
 
+    const orderCode = `ORD${Date.now()}`;
+    const newOrder = await Order.create({
+      user_id,
+      total_amount,
+      status,
+      order_code: orderCode,
+      payment_method
+    });
+
+    const orderItems = [];
+    for (const item of items) {
+      const product = await Product.findByPk(item.product_id);
+      if (!product) {
+        throw new Error(`Sản phẩm ${item.product_id} không tồn tại`);
+      }
+      if (product.stock < item.quantity) {
+        throw new Error(`Sản phẩm ${product.product_name} không đủ hàng`);
+      }
+
+      await product.update({ stock: product.stock - item.quantity });
+
+      orderItems.push({
+        order_id: newOrder.order_id,
+        product_id: item.product_id,
+        quantity: item.quantity,
+        price: item.price
+      });
+    }
+
+    await OrderItem.bulkCreate(orderItems);
+
+    if (address) {
+      const newOrderAddress = await OrderAddress.create({
+        order_id: newOrder.order_id,
+        full_name: address.full_name,
+        phone_number: address.phone_number,
+        address_line: address.street,
+        ward: address.ward,
+        city: address.province,
+        postal_code: address.postal_code,
+        country: 'Việt Nam'
+      });
+
+      await newOrder.update({ order_address_id: newOrderAddress.order_address_id });
+    }
+
+    const orderDetail = await Order.findOne({
+      where: { order_id: newOrder.order_id },
+      include: [
+        { model: OrderItem, as: 'order_items', include: [{ model: Product, as: 'product' }] },
+        { model: OrderAddress, as: 'order_address' },
+        { model: Payment, as: 'payments' }
+      ]
+    });
+
+    logger.info("Order/Create thành công", { ip: req.ip, order_id: newOrder.order_id });
+    return successResponse(res, 201, "Tạo đơn hàng thành công!", orderDetail);
+
+  } catch (error) {
+    logger.error("Order/Create thất bại", { ip: req.ip, error: error.message, stack: error.stack });
+    return errorResponse(res, 500, error.message || "Có lỗi xảy ra khi tạo đơn hàng!");
+  }
+};
 
 const getAllOrder = async (req, res) => {
     try {
@@ -67,9 +85,13 @@ const getAllOrder = async (req, res) => {
 
         const where = {};
         if (search) {
-        
-            where.order_id = { [Op.like]: `%${search}%` };
+            where[Op.or] = [
+                { order_id: { [Op.like]: `%${search}%` } },
+                { '$customer.email$': { [Op.like]: `%${search}%` } },
+                { '$order_address.phone_number$': { [Op.like]: `%${search}%` } }
+            ];
         }
+
 
         const { rows: data, count: total } = await Order.findAndCountAll({
             where,
@@ -109,7 +131,7 @@ const getAllOrder = async (req, res) => {
             stack: error.stack,
             ip: req.ip
         });
-        return errorResponse(res, 500, "Server error try later!");
+        return errorResponse(res, 500, "Lỗi máy chủ, vui lòng thử lại sau!");
     }
 };
 
@@ -166,6 +188,9 @@ const updateOrder = async (req, res) => {
 
         const order = await Order.findOne({ where: { order_id: orderId } });
         if (!order) return errorResponse(res, 404, "Đơn hàng không tồn tại!");
+        if (status === 'completed') {
+            await Payment.update({ payment_status: 'completed' }, { where: { order_id: orderId } });
+        }
 
         await Order.update({ status }, { where: { order_id: orderId } });
 

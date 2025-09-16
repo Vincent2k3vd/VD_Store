@@ -1,11 +1,11 @@
-const { ENUM } = require("sequelize");
-
 module.exports = (sequelize, DataTypes) => {
-  const Product = sequelize.define('Product', {
+  const Product = sequelize.define(
+    "Product",
+    {
       product_id: {
         type: DataTypes.INTEGER,
         primaryKey: true,
-        autoIncrement: true
+        autoIncrement: true,
       },
       product_name: {
         type: DataTypes.STRING(255),
@@ -13,19 +13,14 @@ module.exports = (sequelize, DataTypes) => {
       },
       slug: {
         type: DataTypes.STRING(255),
-        unique: {
-          name: "uniq_products_slug"
-        },
+        unique: "uniq_products_slug",
       },
       sku: {
         type: DataTypes.STRING(50),
-        unique: {
-          name: "uniq_products_sku"
-        },
+        unique: "uniq_products_sku",
       },
       description: {
         type: DataTypes.TEXT,
-        allowNull: true
       },
       price: {
         type: DataTypes.DECIMAL(15, 2),
@@ -37,37 +32,31 @@ module.exports = (sequelize, DataTypes) => {
         defaultValue: 0,
       },
       status: {
-        type: DataTypes.ENUM('active', 'inactive', 'out_of_stock'),
-        defaultValue: 'active'
+        type: DataTypes.ENUM("active", "inactive", "out_of_stock"),
+        defaultValue: "active",
       },
       is_new: {
         type: DataTypes.BOOLEAN,
-        defaultValue: false
+        defaultValue: false,
       },
-      is_delete: {
-        type: DataTypes.BOOLEAN,
-        defaultValue: false
+      saleoff: {
+        type: DataTypes.INTEGER,
+        defaultValue: 0,
       },
       category_id: {
         type: DataTypes.INTEGER,
         allowNull: false,
       },
-      created_at: {
-        type: DataTypes.DATE,
+      brand_id: {
+        type: DataTypes.INTEGER,
         allowNull: false,
-        defaultValue: DataTypes.NOW
       },
-      updated_at: {
-        type: DataTypes.DATE,
-        allowNull: false,
-        defaultValue: DataTypes.NOW
-      }
     },
     {
-      tableName: 'products',
+      tableName: "products",
       timestamps: true,
-      createdAt: 'created_at',
-      updatedAt: 'updated_at',
+      createdAt: "created_at",
+      updatedAt: "updated_at",
       paranoid: true,
       underscored: true,
       hooks: {
@@ -82,36 +71,34 @@ module.exports = (sequelize, DataTypes) => {
           }
 
           if (!product.sku) {
-            const randomCode = Math.random().toString(36).substring(2, 8).toUpperCase();
+            const randomCode = Math.random()
+              .toString(36)
+              .substring(2, 8)
+              .toUpperCase();
             product.sku = `SKU-${randomCode}`;
           }
-        }
-      }
+        },
+      },
     }
   );
 
-  Product.associate = models => {
-    Product.belongsTo(models.Category, {
-      foreignKey: 'category_id',
-      as: 'category'
-    });
+  Product.associate = (models) => {
+    Product.belongsTo(models.Category, { foreignKey: "category_id", as: "category"});
 
-    Product.hasMany(models.OrderItem, {
-      foreignKey: 'product_id',
-      as: 'orderItems'
-    });
+    Product.belongsTo(models.Brand, { foreignKey: "brand_id", as: "brand"});
 
-    Product.belongsTo(models.Brand, {
-      foreignKey: 'brand_id',
-      as: 'brand'
-    });
+    Product.hasMany(models.OrderItem, { foreignKey: "product_id", as: "orderItems"});
 
-    Product.hasMany(models.CartItem, {
-      foreignKey: 'product_id',
-      as: 'cartItems'
-    });
+    Product.hasMany(models.CartItem, { foreignKey: "product_id", as: "cartItems"});
+
+    Product.hasMany(models.ProductImage, { foreignKey: "product_id", as: "productImages"});
+
+    Product.hasMany(models.ProductSpecification, { foreignKey: "product_id", as: "productSpecifications"});
+    
+    Product.hasMany(models.Variant, { foreignKey: 'product_id', as: 'variants' });
+
+    Product.hasMany(models.Review, { foreignKey: "product_id", as: "reviews" });
   };
-
 
   return Product;
 };

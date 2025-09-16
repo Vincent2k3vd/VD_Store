@@ -61,10 +61,9 @@ const createAddress = async (req, res) => {
     }
 };
 
-// Lấy tất cả địa chỉ, có thể filter theo user_id
 const getAddress = async (req, res) => {
     try {
-        const { userId } = req.user.userId;
+        const userId = req.user.userId;
 
         if (!userId){
             logger.warn("Address/GetById thiếu id người dùng", {ip: req.ip});
@@ -120,7 +119,6 @@ const getAddressById = async (req, res) => {
     }
 };
 
-// Cập nhật địa chỉ
 const updateAddress = async (req, res) => {
     try {
         const { addressId } = req.params;

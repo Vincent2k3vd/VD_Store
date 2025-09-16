@@ -5,6 +5,8 @@ const cartController = require('../controllers/cartController');
 const verifyToken = require('../middlewares/verifyToken');
 const verifyRole = require('../middlewares/verifyRole');
 
+
+
 /**
  * @route   GET /carts/user
  * @desc    Lấy giỏ hàng của user từ token
@@ -23,7 +25,7 @@ router.get('/:cartId', verifyToken, cartController.getCartById);
  * @route   POST /carts
  * @desc    Thêm sản phẩm vào giỏ hàng
  * @access  User (role: 1)
- * @body    { product_id, quantity }
+ * @body    { product_id, quantity, price, sku }
  */
 router.post('/', verifyToken, cartController.createCart);
 

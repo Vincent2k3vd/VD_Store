@@ -1,4 +1,4 @@
-const { Category, Product, Brand } = require('../models');
+const { Category, Product, Brand, ProductImage, ProductSpecification, Value, Option, Variant, Review, User } = require('../models');
 const { successResponse, errorResponse } = require('../utils/response');
 const buildProductQuery = require("../utils/buildProductQuery");
 const logger = require('../utils/logger');
@@ -78,7 +78,43 @@ const getProductId = async (req, res) => {
 
     const product = await Product.findByPk(productId, {
       include: [
-        { model: Category, as: 'category', attributes: ['category_id', 'category_name'] }
+        { model: Category, as: "category", attributes: ["category_id", "category_name"] },
+        { model: Brand, as: "brand", attributes: ["brand_id", "brand_name"] },
+        { model: ProductImage, as: "productImages", attributes: ["image_id", "image_url", "is_main", "alt_text"], required: false },
+        { model: ProductSpecification, as: "productSpecifications", attributes: ["spec_id", "key", "value"] },
+        {
+          model: Variant,
+          as: "variants",
+          attributes: ["variant_id", "sku", "price", "stock", "status"],
+          include: [
+            {
+              model: Value,
+              as: "values",
+              attributes: ["value_id", "value_name"],
+              include: [
+                {
+                  model: Option,
+                  as: "option",
+                  attributes: ["option_id", "option_name"]
+                }
+              ],
+              required: false
+            }
+          ]
+        },
+        {
+          model: Review,
+          as: "reviews", // <-- đổi từ "review" thành "reviews"
+          attributes: ["review_id", "rating", "comment", "created_at"],
+          include: [
+            {
+              model: User,
+              as: "user",
+              attributes: ["user_id", "username", "avatar"]
+            }
+          ],
+          required: false
+        }
       ]
     });
 
@@ -88,7 +124,7 @@ const getProductId = async (req, res) => {
     }
 
     logger.info("Product/GetById thành công", { ip: req.ip, productId });
-    return successResponse(res, 200, "Lấy sản phẩm thành công!", {product});
+    return successResponse(res, 200, "Lấy sản phẩm thành công!", { product });
   } catch (error) {
     logger.error("Product/GetById thất bại", {
       ip: req.ip,
@@ -99,12 +135,13 @@ const getProductId = async (req, res) => {
   }
 };
 
+
 const getAllProducts = async (req, res) => {
   try {
     let { page = 1, limit = 10, search, category, brand, minPrice, maxPrice } = req.query;
 
     page = Math.max(parseInt(page) || 1, 1);
-    limit = Math.min(parseInt(limit) || 10, 20);
+    limit = Math.min(parseInt(limit) || 10, 40);
     const offset = (page - 1) * limit;
 
     const where = buildProductQuery({ search, category, brand, minPrice, maxPrice });
@@ -113,12 +150,14 @@ const getAllProducts = async (req, res) => {
       where,
       include: [
         { model: Category, as: "category", attributes: ["category_id", "category_name"] },
-        { model: Brand, as: "brand", attributes: ["brand_id", "brand_name"] }
+        { model: Brand, as: "brand", attributes: ["brand_id", "brand_name"] },
+        { model: ProductImage, as: "productImages", attributes: ["image_id", "image_url", "is_main", "alt_text"], where: { is_main: true}, required: false
+        }
       ],
-      attributes: ["product_id", "product_name", "price", "stock"],
+      attributes: ["product_id", "product_name", "price", "description", "status", "saleoff", "stock"],
       limit,
       offset,
-      order: [["created_at", "DESC"]]
+      order: [["product_id", "DESC"]]
     });
 
     logger.info("Product/GetAll thành công", {
@@ -152,9 +191,24 @@ const getNew = async (req, res) => {
     const offset = (page - 1) * limit;
 
     const { count, rows: products } = await Product.findAndCountAll({
-      where: { is_new: true },
-      attributes: ["product_id", "product_name","sku", "slug", "description", "price", "stock", "status", "is_new"],
-      order: [["created_at", "DESC"]],
+      where: { 
+        is_new: true,
+        status: 'active'
+      },
+      attributes: [
+        "product_id", "product_name", "sku", "slug", 
+        "description", "price", "stock", "status","saleoff", "is_new", 
+      ],
+      include: [
+        {
+          model: ProductImage,
+          as: "productImages",
+          attributes: ["image_id", "image_url", "is_main", "alt_text"],
+          where: { is_main: true},
+          required: false
+        }
+      ],
+      order: [["product_id", "ASC"]],
       limit,
       offset,
     });
@@ -175,6 +229,8 @@ const getNew = async (req, res) => {
       total: count,
       totalPages: Math.ceil(count / limit),
       currentPage: page,
+      hasNextPage: page * limit < count,
+      hasPrevPage: page > 1,
       products,
     });
   } catch (error) {
@@ -186,6 +242,7 @@ const getNew = async (req, res) => {
     return errorResponse(res, 500, "Lỗi server, vui lòng thử lại!");
   }
 };
+
 
 const updateProduct = async (req, res) => {
   try {
@@ -304,13 +361,8 @@ const deleteProduct = async (req, res) => {
       return errorResponse(res, 404, "Không tìm thấy sản phẩm!");
     };
 
-    if(product.is_delete){
-      logger.warn("Product/deleteProduct đã bị xóa", { ip: req.ip, productId });
-      return errorResponse(res, 404, "Sản phẩm đã bị xóa!");
-    };
-
     await Product.update(
-      {is_delete: true, stock: 0},{ where: { product_id: productId }}
+      {stock: 0},{ where: { product_id: productId }}
     );
     await Product.detroy({ where: { product_id: productId }});
 

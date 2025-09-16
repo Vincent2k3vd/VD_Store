@@ -9,6 +9,11 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.INTEGER,
         allowNull: false
       },
+      order_code: {
+        type: DataTypes.STRING(50),
+        unique: true,
+        allowNull: false
+      },
       order_address_id: {
         type: DataTypes.INTEGER,
         allowNull: true
@@ -21,14 +26,14 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.ENUM('pending', 'processing', 'completed', 'cancelled'),
         defaultValue: 'pending',
       },
-      created_at: {
-        type: DataTypes.DATE,
-        defaultValue: DataTypes.NOW
+      payment_status: {
+        type: DataTypes.ENUM('unpaid', 'success', 'failed'),
+        defaultValue: 'unpaid'
       },
-      updated_at: {
-        type: DataTypes.DATE,
-        defaultValue: DataTypes.NOW
-      }
+      payment_method: {
+        type: DataTypes.STRING(50),
+        allowNull: false
+      },
     },
     {
       tableName: 'orders',
@@ -40,20 +45,13 @@ module.exports = (sequelize, DataTypes) => {
 
   // Quan hệ
   Order.associate = models => {
-    Order.belongsTo(models.User, {
-      foreignKey: 'user_id',
-      as: 'customer'
-    });
+    Order.belongsTo(models.User, {foreignKey: 'user_id', as: 'customer'});
 
-    Order.belongsTo(models.OrderAddress, {
-      foreignKey: 'order_address_id',
-      as: 'order_address'
-    });
+    Order.belongsTo(models.OrderAddress, {foreignKey: 'order_address_id', as: 'order_address'});
 
-    Order.hasMany(models.OrderItem, {
-      foreignKey: 'order_id',
-      as: 'order_items'
-    });
+    Order.hasMany(models.OrderItem, {foreignKey: 'order_id', as: 'order_items'});
+
+    Order.hasMany(models.Payment, { foreignKey: 'order_id', as: 'payments' });
   };
 
   return Order;

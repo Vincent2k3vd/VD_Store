@@ -29,6 +29,10 @@ module.exports = (sequelize, DataTypes) => {
         type: DataTypes.STRING(255),
         allowNull: false,
       },
+      ward: {
+        type: DataTypes.STRING(255),
+        allowNull: false,
+      },
       city: {
         type: DataTypes.STRING(100),
         allowNull: false,
@@ -39,14 +43,6 @@ module.exports = (sequelize, DataTypes) => {
       },
       country: {
         type: DataTypes.STRING(100),
-        allowNull: false,
-      },
-      created_at: {
-        type: DataTypes.DATE,
-        allowNull: false,
-      },
-      updated_at: {
-        type: DataTypes.DATE,
         allowNull: false,
       }
     },

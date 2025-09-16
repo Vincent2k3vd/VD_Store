@@ -53,7 +53,7 @@ router.post('/forgot', validate(forgotPasswordSchema), authController.forgotPass
  * @params  { token: string }
  * @body    {passwrd: string}
  */
-router.get('/reset/:token',validate(resetPasswordSchema), authController.resetPassword);
+router.post('/reset/:token',validate(resetPasswordSchema), authController.resetPassword);
 
 /**
  * @route   POST /api/auth/google
@@ -74,17 +74,17 @@ router.post('/logout', authController.logout);
  * @route   POST /api/auth/resend-verify
  * @desc    Gửi lại email xác thực tài khoản
  * @access  Public
- * @body    { email: string }
+ * @params    { token: string }
  */
-router.post('/resendverify', validate(resendVerifySchema), authController.resendVerify);
+router.post('/resendverify/:token', validate(resendVerifySchema), authController.resendVerify);
 
 /**
  * @route   POST /api/auth/resend-reset
  * @desc    Gửi lại email đặt lại mật khẩu
  * @access  Public
- * @body    { email: string }
+ * @params    { token: string }
  */
-router.post('/resendreset', validate(resendResetSchema), authController.resendReset);
+router.post('/resendreset/:token', validate(resendResetSchema), authController.resendReset);
 
 /**
  * @route   POST /api/auth/refresh-token

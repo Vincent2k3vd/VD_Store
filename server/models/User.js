@@ -16,7 +16,7 @@ module.exports = (sequelize, DataTypes) => {
     },
     password_hash: {
       type: DataTypes.STRING(255),
-      allowNull: false
+      allowNull: true
     },
     phone: {
       type: DataTypes.STRING(20),

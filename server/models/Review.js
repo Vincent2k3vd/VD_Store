@@ -47,19 +47,9 @@ module.exports = (sequelize, DataTypes) => {
   );
 
   Review.associate = (models) => {
-    Review.belongsTo(models.Product, {
-      foreignKey: 'product_id',
-      as: 'product',
-      onUpdate: 'CASCADE',
-      onDelete: 'CASCADE',
-    });
+    Review.belongsTo(models.Product, {foreignKey: 'product_id', as: 'product', onUpdate: 'CASCADE', onDelete: 'CASCADE'});
 
-    Review.belongsTo(models.User, {
-      foreignKey: 'user_id',
-      as: 'user',
-      onUpdate: 'CASCADE',
-      onDelete: 'CASCADE',
-    });
+    Review.belongsTo(models.User, { foreignKey: 'user_id', as: 'user', onUpdate: 'CASCADE', onDelete: 'CASCADE'});
   };
 
   return Review;

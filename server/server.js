@@ -3,6 +3,7 @@ const cors = require('cors');
 const dotenv = require('dotenv');
 const path = require('path');
 const db = require('./models');
+const cookieParser = require('cookie-parser');
 const authRouter = require('./routers/authRouter');
 const userRouter = require('./routers/userRouter');
 const productRouter = require('./routers/productRouter');
@@ -11,6 +12,7 @@ const brandRouter = require('./routers/brandRouter');
 const addressRouter = require('./routers/addressRouter');
 const orderRouter = require('./routers/orderRouter');
 const cartRouter = require('./routers/cartRouter');
+const paymentRouter = require('./routers/paymentRoutes');
 
 dotenv.config();
 
@@ -25,16 +27,18 @@ app.use(cors({
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 app.use(express.static(path.join(__dirname, 'public')));
+app.use(cookieParser());
 
 // Router
 app.use('/api/auth', authRouter);
 app.use('/api/user', userRouter);
-app.use('/api/product', productRouter);
+app.use('/api/products', productRouter);
 app.use('/api/category', categoryRouter);
 app.use('/api/brand', brandRouter);
 app.use('/api/address', addressRouter);
 app.use('/api/order', orderRouter);
 app.use('/api/cart', cartRouter);
+app.use('/api/payment', paymentRouter);
 
 // Serve homepage
 app.get('/', (req, res) => {

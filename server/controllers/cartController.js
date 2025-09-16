@@ -1,4 +1,4 @@
-const { User, Cart, CartItem, Product } = require('../models');
+const { User, Cart, CartItem, Product, sequelize } = require('../models');
 const logger = require('../utils/logger');
 const { successResponse, errorResponse } = require('../utils/response');
 
@@ -6,51 +6,65 @@ const { successResponse, errorResponse } = require('../utils/response');
  * Thêm sản phẩm vào giỏ hàng
  */
 const createCart = async (req, res) => {
+  const t = await sequelize.transaction();
   try {
     const user_id = req.user.userId;
-    const { product_id, quantity } = req.body;
+    const { product_id, quantity = 1, sku } = req.body;
 
-    const user = await User.findByPk(user_id);
+    // Check user
+    const user = await User.findByPk(user_id, { transaction: t });
     if (!user) {
-      logger.warn("Cart/Creat: Người dùng không tồn tại");
+      await t.rollback();
       return errorResponse(res, 404, 'Người dùng không tồn tại');
     }
 
-    let cart = await Cart.findOne({ where: { user_id } });
-    if (!cart) {
-      cart = await Cart.create({ user_id });
+    // Check product (và lấy giá trực tiếp từ DB)
+    const product = await Product.findByPk(product_id, { transaction: t });
+    if (!product) {
+      await t.rollback();
+      return errorResponse(res, 404, 'Sản phẩm không tồn tại');
     }
 
+    // Tạo giỏ nếu chưa có
+    let cart = await Cart.findOne({ where: { user_id }, transaction: t });
+    if (!cart) {
+      cart = await Cart.create({ user_id, quantity: 0 }, { transaction: t });
+    }
+
+    // Check cartItem
     let cartItem = await CartItem.findOne({
-      where: { cart_id: cart.cart_id, product_id }
+      where: { cart_id: cart.cart_id, product_id },
+      transaction: t
     });
 
     if (cartItem) {
-
       cartItem.quantity += quantity;
-      await cartItem.save();
+      await cartItem.save({ transaction: t });
     } else {
-      const product = await Product.findByPk(product_id);
-      if (!product) {
-        logger.warn("Cart/Creat: sản phẩm không tồn tại");
-        return errorResponse(res, 404, 'Sản phẩm không tồn tại');
-      }
-
       cartItem = await CartItem.create({
         cart_id: cart.cart_id,
         product_id,
         quantity,
-        price: product.price
-      });
+        sku,
+        price: product.price,
+        total_amount: quantity * product.price
+      }, { transaction: t });
     }
 
-    logger.info("Cart/CreateCart: Tạo mới giỏ hàng thành công", { ip: req.ip, cart_item_id});
+    // Update tổng số lượng giỏ hàng
+    cart.quantity += quantity;
+    await cart.save({ transaction: t });
+
+    await t.commit();
+    logger.info("Cart/CreateCart: Tạo mới giỏ hàng thành công", { ip: req.ip, cart_item_id: cartItem.cart_item_id });
     return successResponse(res, 200, 'Thêm sản phẩm vào giỏ thành công', cartItem);
   } catch (error) {
-    logger.error('Cart/CreatCart thất bại', {error: error.message, stack: error.stack, ip: req.ip});
+    await t.rollback();
+    logger.error('Cart/CreateCart thất bại', { error: error.message, stack: error.stack, ip: req.ip });
     return errorResponse(res, 500, 'Lỗi máy chủ, vui lòng thử lại sau');
-  };
+  }
 };
+
 
 /**
  * Lấy tất cả giỏ hàng (có phân trang)

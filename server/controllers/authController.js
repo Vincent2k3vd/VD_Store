@@ -55,9 +55,9 @@ const signup = async (req, res) => {
             userId: newUser.user_id,
             email: newUser.email,
             type: 'email_verification'
-        }, '1d');
+        });
 
-        const verificationLink = `${process.env.BACKEND_URL}/api/auth/verify/${token}`;
+        const verificationLink = `${process.env.FRONTEND_URL}/auth/verifyemail/?token=${token}`;
 
         try {
             await emailService.send(
@@ -87,13 +87,13 @@ const signin = async (req, res) => {
         const user = await User.findOne({ where: { email } });
         if (!user) {
             logger.warn("Auth/Signup: Email không chính xác", { ip: req.ip });
-            return errorResponse(res, 404, "Email hoặc mật khẩu không chính xác!");
+            return errorResponse(res, 401, "Email hoặc mật khẩu không chính xác!");
         };
 
         const isPasswordValid = await bcrypt.compare(password, user.password_hash);
         if (!isPasswordValid) {
             logger.warn("Auth/Signin: Mật khẩu không chính xác", { ip: req.ip });
-            return errorResponse(res, 400, "Email hoặc mật khẩu không chính xác!");
+            return errorResponse(res, 401, "Email hoặc mật khẩu không chính xác!");
         };
 
         if (!user.verify) {
@@ -135,7 +135,7 @@ const signin = async (req, res) => {
                 role_id: user.role_id,
                 dob: user.dob
             },
-            token
+            accessToken: token
         });
     } catch (error) {
         logger.error("Auth/Signin: Lỗi trong quá trình đăng nhập", { error: error.message, stack: error.stack });
@@ -174,8 +174,8 @@ const verify = async (req, res) => {
         };
 
         if (user.verify) {
-            logger.info("Auth/Verify: Người dùng đã xác thực", { userId: user.user_id, email: user.email });
-            return successResponse(res, 200, "Tài khoản đã được xác thực!");
+            logger.info("Auth/Verify: Người dùng đã xác thực trước đó", { userId: user.user_id, email: user.email });
+            return successResponse(res, 200, "Tài khoản đã được xác thực trước đó!");
         };
 
         await User.update(
@@ -183,9 +183,8 @@ const verify = async (req, res) => {
             { where: { user_id: user.user_id } }
         );
 
-        const loginLink = `${process.env.BACKEND_URL}/api/auth/signin`;
+        const loginLink = `${process.env.FRONTEND_URL}/auth/signin`;
 
-        // Gửi email chào mừng
         try {
             await emailService.send(
                 'welcomeEmail',
@@ -212,14 +211,12 @@ const forgotPassword = async (req, res) => {
     try {
         const { email } = req.body;
 
-        // Tìm user
         const user = await User.findOne({ where: { email } });
         if (!user) {
             logger.warn("Auth/ForgotPassword: Người dùng không tồn tại", { email, ip: req.ip });
             return errorResponse(res, 404, "Người dùng không tồn tại!");
         };
 
-        // Tạo token reset password
         const token = generateToken({
             userId: user.user_id,
             email: user.email,
@@ -234,7 +231,7 @@ const forgotPassword = async (req, res) => {
         );
 
 
-        const resetLink = `${process.env.BACKEND_URL}/api/auth/reset/${token}`;
+        const resetLink = `${process.env.FRONTEND_URL}/auth/resetpassword/?token=${token}`;
 
         try {
             await emailService.send(
@@ -258,10 +255,9 @@ const forgotPassword = async (req, res) => {
     }
 };
 
-
-
 const resetPassword = async (req, res) => {
     try {
+        console.log(req.body);
         const { token } = req.params;
         const { password } = req.body;
 
@@ -416,7 +412,7 @@ const loginGoogle = async (req, res) => {
       ip: req.ip
     });
 
-    return successResponse(res, 200, {
+    return successResponse(res, 200, "Đăng nhập thành công!", {
       user: {
         user_id: user.user_id,
         username: user.username,
@@ -426,7 +422,7 @@ const loginGoogle = async (req, res) => {
         role_id: user.role_id,
         dob: user.dob
       },
-      token
+      accessToken: token
     });
 
   } catch (error) {
@@ -442,107 +438,156 @@ const loginGoogle = async (req, res) => {
 
 
 const resendVerify = async (req, res) => {
+  try {
+    const { token } = req.params;
+
+    if (!token) {
+      logger.warn("Auth/resendVerify: Thiếu token trong params", { ip: req.ip });
+      return errorResponse(res, 400, "Token là bắt buộc!");
+    }
+
+    let decoded;
     try {
-        const { email } = req.body;
+      // TH1: Token còn hạn
+      decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+      return successResponse(res, 200, "Token vẫn còn hiệu lực, vui lòng kiểm tra email cũ.");
+    } catch (err) {
+      if (err.name === "TokenExpiredError") {
+        decoded = jwt.decode(token);
 
-        if (!email) {
-            logger.warn("Auth/resendResetPassword: Thiếu email trong request body", { ip: req.ip });
-            return errorResponse(res, 400, "Email là bắt buộc!");
+        if (!decoded?.email) {
+          return errorResponse(res, 400, "Token không hợp lệ!");
         }
 
-        const user = await User.findOne({ where: { email } });
+        const user = await User.findOne({ where: { email: decoded.email } });
         if (!user) {
-            logger.warn("Auth/Gửi lại xác thực: Không tìm thấy tài khoản", { ip: req.ip, email });
-            return errorResponse(res, 404, "Tài khoản không tồn tại!");
+          return errorResponse(res, 404, "Không tìm thấy tài khoản!");
         }
 
-        if (user.is_verified) {
-            logger.warn("Auth/Gửi lại xác thực: Tài khoản đã được xác thực", { ip: req.ip, email, userId: user.user_id });
-            return errorResponse(res, 400, "Tài khoản đã được xác thực!");
-        }
-
-        const token = generateToken({
-            userId: user.user_id,
-            email: user.email,
-            type: 'email_verification'
+        const newToken = generateToken({
+          userId: user.user_id,
+          email: user.email,
+          type: "email_verification",
         });
 
-        const verificationLink = `${process.env.BACKEND_URL}/api/auth/verify/${token}`;
+        const verificationLink = `${process.env.FRONTEND_URL}/auth/verifyemail/?token=${newToken}`;
 
         try {
-            await emailService.send(
-                'verificationEmail',
-                user.email,
-                { name: user.username, verification_link: verificationLink },
-                'Xác thực tài khoản!'
-            );
-            logger.info("Auth/Gửi lại xác thực: Email xác thực đã được gửi", { userId: user.user_id, email: user.email });
-        } catch (err) {
-            logger.error("Auth/Gửi lại xác thực: Lỗi khi gửi email", { error: err.message, userId: user.user_id, email: user.email });
-            return errorResponse(res, 500, "Lỗi máy chủ, vui lòng thử lại sau.");
-        };
+          await emailService.send(
+            "verificationEmail",
+            user.email,
+            { name: user.username, verification_link: verificationLink },
+            "Xác thực tài khoản!"
+          );
+          logger.info("Auth/resendVerify: Đã gửi lại email xác thực", {
+            userId: user.user_id,
+            email: user.email,
+          });
 
-        return successResponse(res, 200, "Gửi lại email xác thực thành công! Vui lòng kiểm tra hộp thư của bạn.");
+          return successResponse(res, 200, "Token hết hạn, đã gửi lại email xác thực mới!");
+        } catch (mailErr) {
+          logger.error("Auth/resendVerify: Lỗi khi gửi email", {
+            error: mailErr.message,
+            userId: user.user_id,
+            email: user.email,
+          });
+          return errorResponse(res, 500, "Lỗi khi gửi email, vui lòng thử lại.");
+        }
+      }
 
-    } catch (error) {
-        logger.error("Auth/Gửi lại xác thực: Lỗi hệ thống", {
-            error: error.message,
-            stack: error.stack,
-            ip: req.ip
-        });
-        return errorResponse(res, 500, "Đã xảy ra lỗi, vui lòng thử lại sau.");
+      return errorResponse(res, 400, "Token không hợp lệ!");
     }
+  } catch (error) {
+    logger.error("Auth/resendVerify: Lỗi hệ thống", {
+      error: error.message,
+      stack: error.stack,
+      ip: req.ip,
+    });
+    return errorResponse(res, 500, "Đã xảy ra lỗi, vui lòng thử lại sau.");
+  }
 };
+
 
 
 const resendReset = async (req, res) => {
+  try {
+    const { token } = req.params;
+
+    if (!token) {
+      logger.warn("Auth/resendResetPassword: Thiếu token trong params", { ip: req.ip });
+      return errorResponse(res, 400, "Token là bắt buộc!");
+    }
+
+    let decoded;
+
     try {
-        const { email } = req.body;
 
-        if (!email) {
-            logger.warn("Auth/resendResetPassword: Email không được để trống!", { ip: req.ip });
-            return errorResponse(res, 400, "Email là bắt buộc!");
+      decoded = jwt.verify(token, process.env.ACCESS_TOKEN_SECRET);
+      return successResponse(res, 200, "Token vẫn còn hiệu lực, vui lòng kiểm tra email cũ.");
+    } catch (err) {
+      if (err.name === "TokenExpiredError") {
+
+        decoded = jwt.decode(token);
+
+        if (!decoded?.email) {
+          return errorResponse(res, 400, "Token không hợp lệ!");
         }
 
-        const user = await User.findOne({ where: { email } });
+        const user = await User.findOne({ where: { email: decoded.email } });
         if (!user) {
-            logger.warn("Auth/resendResetPassword: Tài khoản không tồn tại!", { ip: req.ip });
-            return errorResponse(res, 404, "Tài khoản không tồn tại!");
+          logger.warn("Auth/resendResetPassword: Không tìm thấy tài khoản", {
+            ip: req.ip,
+            email: decoded.email,
+          });
+          return errorResponse(res, 404, "Tài khoản không tồn tại!");
         }
 
-        const token = generateToken({
-            userId: user.user_id,
-            email: user.email,
-            type: "email_resetpassword"
+        const newToken = generateToken({
+          userId: user.user_id,
+          email: user.email,
+          type: "email_resetpassword",
         });
 
+        const hashedToken = await hashPassword(newToken);
+        await User.update({ token_hash: hashedToken }, { where: { user_id: user.user_id } });
 
-        const hashedToken = await hashPassword(token);
-
-        await User.update({token_hash: hashedToken}, {where: {user_id: user.user_id}});
-
-        const resetLink = `${process.env.BACKEND_URL}/api/auth/resetpassword/${token}`;
+        const resetLink = `${process.env.FRONTEND_URL}/auth/resetpassword/?token=${newToken}`;
 
         try {
-            await emailService.send(
-                "resetpasswordEmail",
-                user.email,
-                { name: user.username, reset_link: resetLink },
-                "Đặt lại mật khẩu cho tài khoản!"
-            );
-            logger.info("Auth/resendResetPassword: Email đặt lại mật khẩu đã được gửi", { userId: user.user_id, email: user.email });
-        } catch (err) {
-            logger.error("Auth/resendResetPassword: Lỗi khi gửi email", { error: err.message, userId: user.user_id, email: user.email });
-            return errorResponse(res, 500, "Lỗi máy chủ, vui lòng thử lại sau.");
-        }
-        
-        return successResponse(res, 200, "Vui lòng kiểm tra email để đặt lại mật khẩu!");
+          await emailService.send(
+            "resetpasswordEmail",
+            user.email,
+            { name: user.username, reset_link: resetLink },
+            "Đặt lại mật khẩu cho tài khoản!"
+          );
+          logger.info("Auth/resendResetPassword: Đã gửi lại email reset password", {
+            userId: user.user_id,
+            email: user.email,
+          });
 
-    } catch (error) {
-        logger.error("Auth/resendResetPassword: Lỗi khi gửi email!", { error: error.message, stack: error.stack, ip: req.ip });
-        return errorResponse(res, 500, "Lỗi máy chủ, vui lòng thử lại sau.");
+          return successResponse(res, 200, "Token hết hạn, email đặt lại mật khẩu mới đã được gửi!");
+        } catch (mailErr) {
+          logger.error("Auth/resendResetPassword: Lỗi khi gửi email", {
+            error: mailErr.message,
+            userId: user.user_id,
+            email: user.email,
+          });
+          return errorResponse(res, 500, "Lỗi khi gửi email, vui lòng thử lại sau.");
+        }
+      }
+
+      return errorResponse(res, 400, "Token không hợp lệ!");
     }
+  } catch (error) {
+    logger.error("Auth/resendResetPassword: Lỗi hệ thống", {
+      error: error.message,
+      stack: error.stack,
+      ip: req.ip,
+    });
+    return errorResponse(res, 500, "Đã xảy ra lỗi, vui lòng thử lại sau.");
+  }
 };
+
 
 
 const refreshToken = async (req, res) => {
