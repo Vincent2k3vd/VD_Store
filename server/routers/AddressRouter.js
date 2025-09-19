@@ -3,6 +3,7 @@ const router = express.Router();
 
 const addressController = require('../controllers/addressController');
 const verifyToken = require('../middlewares/verifyToken');
+const verifyRole = require('../middlewares/verifyRole');
 
 /**
  * @route   GET /api/addresses
@@ -18,7 +19,7 @@ const verifyToken = require('../middlewares/verifyToken');
  *   ]
  * }
  */
-router.get('/', verifyToken, addressController.getAddress);
+router.get('/', verifyToken, verifyRole([2, 3]), addressController.getAddress);
 
 /**
  * @route   GET /api/addresses/:addressId
@@ -32,7 +33,7 @@ router.get('/', verifyToken, addressController.getAddress);
  *   "data": { "id": 1, "user_id": 1, "street": "123 Lê Lợi", "city": "HCM" }
  * }
  */
-router.get('/:addressId', verifyToken, addressController.getAddressById);
+router.get('/userId', verifyToken, addressController.getAddressById);
 
 /**
  * @route   POST /api/addresses
@@ -80,6 +81,15 @@ router.post('/', verifyToken, addressController.createAddress);
  * }
  */
 router.put('/:addressId', verifyToken, addressController.updateAddress);
+
+/**
+ * @route   PUT /api/addresses/:addressId
+ * @desc    Cập nhật địa chỉ (chỉ user/admin)
+ * @access  Private (Yêu cầu JWT Token)
+ * @headers {Authorization: Bearer <token>}
+ * @params  {addressId} - ID của địa chỉ
+ */
+router.patch('/:addressId/default', verifyToken, addressController.setDefaultAddress);
 
 /**
  * @route   DELETE /api/addresses/:addressId
